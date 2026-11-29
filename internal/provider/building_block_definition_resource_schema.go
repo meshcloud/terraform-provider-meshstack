@@ -723,8 +723,10 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 								Optional:            true,
 								Attributes: map[string]schema.Attribute{
 									"terraform_version": schema.StringAttribute{
-										MarkdownDescription: "Terraform version to use (e.g., `1.9.0`).",
-										Required:            true,
+										MarkdownDescription: "OpenTofu version such as `1.9.0`, or a version constraint such as `~> 1.12`. " +
+											"The runner uses its own OpenTofu version when that satisfies the constraint, and otherwise downloads the newest OpenTofu release that does. " +
+											"A runner that predates constraint support accepts an exact version only.",
+										Required: true,
 									},
 									"repository_url": schema.StringAttribute{
 										MarkdownDescription: "Git repository URL containing the Terraform code.",

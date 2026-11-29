@@ -615,7 +615,7 @@ Read-Only:
 Required:
 
 - `repository_url` (String) Git repository URL containing the Terraform code.
-- `terraform_version` (String) Terraform version to use (e.g., `1.9.0`).
+- `terraform_version` (String) OpenTofu version such as `1.9.0`, or a version constraint such as `~> 1.12`. The runner uses its own OpenTofu version when that satisfies the constraint, and otherwise downloads the newest OpenTofu release that does. A runner that predates constraint support accepts an exact version only.
 
 Optional:
 
