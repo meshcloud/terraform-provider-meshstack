@@ -15,7 +15,7 @@ builds:
   flags:
     - -trimpath
   ldflags:
-    - '-s -w -X main.version={{.Version}} -X main.commit={{.Commit}}'
+    - '-s -w -X main.version={{.Version}}'
   # Build only the platforms our users actually run on. The registry publishes whatever
   # archives a release contains (min one), so dropping the other targets just skips low-usage
   # platforms and speeds up releases; amd64 + arm64 on linux/darwin covers every real consumer
