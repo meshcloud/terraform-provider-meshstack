@@ -188,6 +188,13 @@ different formatting than CI does, and one built by an older Go refuses to run a
   `Release notes` workflow shows the same on every push to `main`. The **`release-notes`**
   skill describes how to write an entry, how to link an issue that the change closes and how to pick
   the version.
+- **Snapshot image of `main`**: the `Build snapshot image` workflow builds every push to `main`
+  with `goreleaser build --snapshot` for linux/amd64 and linux/arm64 and pushes the binary as
+  `ghcr.io/meshcloud/terraform-provider-meshstack:main`, with the binary at
+  `/terraform-provider-meshstack`. The image of the meshStack building block runner copies it into
+  its `dev_overrides`, and the meshStack smoke tests use it the same way. The binary is unsigned, its
+  version is `<next patch>+dev.<short commit>`, and the label `org.opencontainers.image.revision`
+  names the commit.
 - **Commits** follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `feat!:` for
   breaking). Pull requests are rebase-merged, so `main` has a linear history and every commit title
   lands on it. A ruleset on `main` accepts only commit titles that match
