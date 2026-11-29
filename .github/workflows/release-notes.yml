@@ -36,6 +36,6 @@ jobs:
             ~/.cache/go-build
           key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
       - name: Preview the release notes
-        run: go run ./tools/releaser "$(git describe --tags --abbrev=0 HEAD^)..HEAD" >> "$GITHUB_STEP_SUMMARY"
+        run: go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*' HEAD^)..HEAD" >> "$GITHUB_STEP_SUMMARY"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

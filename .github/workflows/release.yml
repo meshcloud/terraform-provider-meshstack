@@ -36,7 +36,7 @@ jobs:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }} # zizmor: ignore[secrets-outside-env] only a pushed v* tag starts this workflow
           passphrase: ${{ secrets.PASSPHRASE }} # zizmor: ignore[secrets-outside-env] only a pushed v* tag starts this workflow
       - name: Write the release notes
-        run: nix develop -c go run ./tools/releaser "$(git describe --tags --abbrev=0 HEAD^)..HEAD" > "$RUNNER_TEMP/release-notes.md"
+        run: nix develop -c go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*' HEAD^)..HEAD" > "$RUNNER_TEMP/release-notes.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Run GoReleaser

@@ -99,7 +99,7 @@ issue of its own.
 ## Preview the notes
 
 ```bash
-GOWORK=off go run ./tools/releaser "$(git describe --tags --abbrev=0 HEAD^)..HEAD"
+GOWORK=off go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*' HEAD^)..HEAD"
 ```
 
 The notes go to stdout. The warnings and the next version go to stderr. The releaser needs a token

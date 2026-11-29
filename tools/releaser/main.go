@@ -10,7 +10,7 @@ import (
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, `Usage: go run ./tools/releaser "$(git describe --tags --abbrev=0 HEAD^)..HEAD"`)
+		fmt.Fprintln(os.Stderr, `Usage: go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*' HEAD^)..HEAD"`)
 		os.Exit(2)
 	}
 	if err := run(os.Args[1]); err != nil {

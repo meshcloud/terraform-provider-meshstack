@@ -180,7 +180,7 @@ different formatting than CI does, and one built by an older Go refuses to run a
   description. Preview the notes and the next version with
 
   ```bash
-  GOWORK=off go run ./tools/releaser "$(git describe --tags --abbrev=0 HEAD^)..HEAD"
+  GOWORK=off go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*' HEAD^)..HEAD"
   ```
 
   The notes go to stdout, the warnings and the next version go to stderr. The releaser needs a token
