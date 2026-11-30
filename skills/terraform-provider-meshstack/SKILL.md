@@ -100,6 +100,8 @@ uuids into the configuration. Examples:
 [tenants](https://raw.githubusercontent.com/meshcloud/terraform-provider-meshstack/main/examples/data-sources/meshstack_tenants/data-source.tf),
 [payment method](https://raw.githubusercontent.com/meshcloud/terraform-provider-meshstack/main/examples/data-sources/meshstack_payment_method/data-source.tf) and
 [building blocks](https://raw.githubusercontent.com/meshcloud/terraform-provider-meshstack/main/examples/data-sources/meshstack_building_blocks/data-source.tf).
+The description of a data source or resource on its registry page names the lookups and special
+cases it supports.
 
 - Without `metadata.name`, the workspace data source reads the workspace the provider acts in, which
   `workspace` or `MESHSTACK_WORKSPACE` names, as
