@@ -147,7 +147,7 @@ func (d *userDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		return
 	}
 
-	user := onlyMatch("user", filter, users, filter.matches, func(user client.MeshUser) string {
+	user := onlyMatch("user", "`metadata.uuid`", filter, users, filter.matches, func(user client.MeshUser) string {
 		return fmt.Sprintf("%s (%s)", user.Metadata.Uuid, user.Metadata.Name)
 	}, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {

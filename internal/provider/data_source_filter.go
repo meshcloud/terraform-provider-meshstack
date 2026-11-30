@@ -30,7 +30,7 @@ func asFilter(attribute schema.Attribute, filterAttributes ...string) schema.Sin
 }
 
 // onlyMatch returns the one candidate the filter matches, and reports an error when none or several do.
-func onlyMatch[T any](kind string, filter fmt.Stringer, candidates []T, matches func(T) bool, describe func(T) string, diags *diag.Diagnostics) (match T) {
+func onlyMatch[T any](kind, pickOneBy string, filter fmt.Stringer, candidates []T, matches func(T) bool, describe func(T) string, diags *diag.Diagnostics) (match T) {
 	var found []T
 	for _, candidate := range candidates {
 		if matches(candidate) {
@@ -49,8 +49,8 @@ func onlyMatch[T any](kind string, filter fmt.Stringer, candidates []T, matches 
 			described[i] = describe(candidate)
 		}
 		diags.AddError(capitalize(kind)+" is ambiguous",
-			fmt.Sprintf("%d %ss match %s: %s. Set `metadata.uuid` to pick exactly one.",
-				len(found), kind, filter, strings.Join(described, ", ")))
+			fmt.Sprintf("%d %ss match %s: %s. Set %s to pick exactly one.",
+				len(found), kind, filter, strings.Join(described, ", "), pickOneBy))
 	}
 	return
 }
