@@ -129,7 +129,7 @@ func (d *buildingBlockRunnerDataSource) candidates(ctx context.Context, filter b
 }
 
 func (filter buildingBlockRunnerFilter) only(candidates []client.MeshBuildingBlockRunner, diags *diag.Diagnostics) client.MeshBuildingBlockRunner {
-	return onlyMatch("building block runner", filter, candidates, filter.matches, func(runner client.MeshBuildingBlockRunner) string {
+	return onlyMatch("building block runner", "`metadata.uuid`", filter, candidates, filter.matches, func(runner client.MeshBuildingBlockRunner) string {
 		return fmt.Sprintf("%s (%q in workspace %s)", *runner.Metadata.Uuid, runner.Spec.DisplayName, runner.Metadata.OwnedByWorkspace)
 	}, diags)
 }

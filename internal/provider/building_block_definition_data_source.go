@@ -143,7 +143,7 @@ func (d *buildingBlockDefinitionDataSource) candidates(ctx context.Context, filt
 // only checks owned_by_workspace on listed definitions too, because the list always holds all
 // published definitions next to the workspace's own.
 func (filter buildingBlockDefinitionFilter) only(candidates []client.MeshBuildingBlockDefinition, diags *diag.Diagnostics) client.MeshBuildingBlockDefinition {
-	return onlyMatch("building block definition", filter, candidates, filter.matches, func(definition client.MeshBuildingBlockDefinition) string {
+	return onlyMatch("building block definition", "`metadata.uuid`", filter, candidates, filter.matches, func(definition client.MeshBuildingBlockDefinition) string {
 		return fmt.Sprintf("%s (%q in workspace %s)", *definition.Metadata.Uuid, definition.Spec.DisplayName, definition.Metadata.OwnedByWorkspace)
 	}, diags)
 }
