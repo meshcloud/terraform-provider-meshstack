@@ -19,7 +19,7 @@ resource "meshstack_building_block_runner" "example" {
   }
 
   spec = {
-    display_name        = "My Terraform Runner"
+    display_name        = "My OpenTofu Runner"
     implementation_type = "TERRAFORM"
     public_key          = <<-EOT
       -----BEGIN PUBLIC KEY-----
@@ -76,6 +76,6 @@ data "meshstack_building_block_runner" "example" {
     owned_by_workspace = data.meshstack_workspace.example.metadata.name
   }
   spec = {
-    display_name = "My Terraform Runner"
+    display_name = "My OpenTofu Runner"
   }
 }

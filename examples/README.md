@@ -1,6 +1,6 @@
 # Examples
 
-This directory contains examples that are mostly used for documentation, but can also be run/tested manually via the Terraform CLI.
+This directory contains examples that are mostly used for documentation, but can also be run/tested manually via the OpenTofu CLI.
 
 The 
 [`terraform-plugin-docs` document generation tool](https://github.com/hashicorp/terraform-plugin-docs) 

@@ -4,11 +4,11 @@ page_title: "meshstack_project_tag_value Resource - terraform-provider-meshstack
 subcategory: ""
 description: |-
   Manages a single value of a multi-select tag on a meshStack project.
-  !> Not recommended for general use. Prefer managing tags inline via spec.tags on meshstack_project. Only reach for this resource when the project itself is not managed by your Terraform configuration (for example it was created in meshPanel or by another team) and you understand the trade-offs below. All of them follow from the same limitation: the meshObject API has no endpoint for individual tags, so every create, update and delete here reads the entire meshProject object and writes it back with the tags replaced.
-  ~> The entire project is rewritten on every change. The Terraform plan only shows a tag changing, but each apply issues a full project update. Everything meshStack does on a project update — audit-log entries, notifications etc. — happens every time, and any project field changed outside Terraform between this resource's read and its write is written back with the value it read.
+  !> Not recommended for general use. Prefer managing tags inline via spec.tags on meshstack_project. Only reach for this resource when the project itself is not managed by your configuration (for example it was created in meshPanel or by another team) and you understand the trade-offs below. All of them follow from the same limitation: the meshObject API has no endpoint for individual tags, so every create, update and delete here reads the entire meshProject object and writes it back with the tags replaced.
+  ~> The entire project is rewritten on every change. The plan only shows a tag changing, but each apply issues a full project update. Everything meshStack does on a project update — audit-log entries, notifications etc. — happens every time, and any project field changed elsewhere between this resource's read and its write is written back with the value it read.
   ~> Tags you do not manage are written back verbatim. Preserving a project's other tags is what lets several meshstack_project_tag_value resources coexist, but the object read back can carry entries nobody declared here — notably the defaults meshStack injects for restricted tag definitions on a project — and every write sends all of them back. So this resource writes tag entries you never configured. meshstack_project_tags sends exactly the tags you configure.
   ~> Restricted tags need an API key with admin rights. Only an API key with admin rights can change a tag whose definition is restricted. For any other API key, meshStack keeps the stored values of the restricted tags and ignores changes to them without an error; for an admin API key, it removes every tag the write leaves out. This resource compares the tags meshStack stored with the tags it manages after each write and fails when meshStack ignored the change.
-  ~> Race conditions. The read-modify-write cycle is not atomic and the API offers no optimistic locking. Within a single apply the provider serializes every write to the same project — from this resource, the other project tag resources and meshstack_project alike — so several meshstack_project_tag_value resources on one project keep each other's tags without depends_on. Nothing outside that one provider instance is serialized: a concurrent write from another apply, a second provider configuration (alias) pointing at the same meshStack, a panel user, or any other automation can silently clobber this resource's tags or be clobbered by them. Manage all tags of a project from a single Terraform state and never run two applies against the same project in parallel.
+  ~> Race conditions. The read-modify-write cycle is not atomic and the API offers no optimistic locking. Within a single apply the provider serializes every write to the same project — from this resource, the other project tag resources and meshstack_project alike — so several meshstack_project_tag_value resources on one project keep each other's tags without depends_on. Nothing outside that one provider instance is serialized: a concurrent write from another apply, a second provider configuration (alias) pointing at the same meshStack, a panel user, or any other automation can silently clobber this resource's tags or be clobbered by them. Manage all tags of a project from a single state and never run two applies against the same project in parallel.
   ~> Cannot manage tags that are mandatory at project creation. This resource can only set a tag on a project that already exists, so it cannot supply tag values that meshStack requires when the project is created — the meshstack_project create fails before this resource ever runs. Set mandatory tags inline via spec.tags on meshstack_project.
   ~> Subject to change. This resource is provisional. Once meshStack's meshObject API supports project tags as individual meshObjects, it will be reworked in terms of that API.
   ~> The payment methods are written back too. Every write sends the project's display name, payment method and substitute payment method as it read them. If meshStack switches the project to its substitute payment method between this resource's read and its write, the write puts the old payment method back.
@@ -19,15 +19,15 @@ description: |-
 
 Manages a single value of a multi-select tag on a meshStack project.
 
-!> **Not recommended for general use.** Prefer managing tags inline via `spec.tags` on `meshstack_project`. Only reach for this resource when the project itself is not managed by your Terraform configuration (for example it was created in meshPanel or by another team) and you understand the trade-offs below. All of them follow from the same limitation: the meshObject API has no endpoint for individual tags, so every create, update and delete here reads the entire `meshProject` object and writes it back with the tags replaced.
+!> **Not recommended for general use.** Prefer managing tags inline via `spec.tags` on `meshstack_project`. Only reach for this resource when the project itself is not managed by your configuration (for example it was created in meshPanel or by another team) and you understand the trade-offs below. All of them follow from the same limitation: the meshObject API has no endpoint for individual tags, so every create, update and delete here reads the entire `meshProject` object and writes it back with the tags replaced.
 
-~> **The entire project is rewritten on every change.** The Terraform plan only shows a tag changing, but each apply issues a full project update. Everything meshStack does on a project update — audit-log entries, notifications etc. — happens every time, and any project field changed outside Terraform between this resource's read and its write is written back with the value it read.
+~> **The entire project is rewritten on every change.** The plan only shows a tag changing, but each apply issues a full project update. Everything meshStack does on a project update — audit-log entries, notifications etc. — happens every time, and any project field changed elsewhere between this resource's read and its write is written back with the value it read.
 
 ~> **Tags you do not manage are written back verbatim.** Preserving a project's other tags is what lets several `meshstack_project_tag_value` resources coexist, but the object read back can carry entries nobody declared here — notably the defaults meshStack injects for restricted tag definitions on a project — and every write sends all of them back. So this resource writes tag entries you never configured. `meshstack_project_tags` sends exactly the tags you configure.
 
 ~> **Restricted tags need an API key with admin rights.** Only an API key with admin rights can change a tag whose definition is restricted. For any other API key, meshStack keeps the stored values of the restricted tags and ignores changes to them without an error; for an admin API key, it removes every tag the write leaves out. This resource compares the tags meshStack stored with the tags it manages after each write and fails when meshStack ignored the change.
 
-~> **Race conditions.** The read-modify-write cycle is not atomic and the API offers no optimistic locking. Within a single apply the provider serializes every write to the same project — from this resource, the other project tag resources and `meshstack_project` alike — so several `meshstack_project_tag_value` resources on one project keep each other's tags without `depends_on`. Nothing outside that one provider instance is serialized: a concurrent write from another apply, a second provider configuration (alias) pointing at the same meshStack, a panel user, or any other automation can silently clobber this resource's tags or be clobbered by them. Manage all tags of a project from a single Terraform state and never run two applies against the same project in parallel.
+~> **Race conditions.** The read-modify-write cycle is not atomic and the API offers no optimistic locking. Within a single apply the provider serializes every write to the same project — from this resource, the other project tag resources and `meshstack_project` alike — so several `meshstack_project_tag_value` resources on one project keep each other's tags without `depends_on`. Nothing outside that one provider instance is serialized: a concurrent write from another apply, a second provider configuration (alias) pointing at the same meshStack, a panel user, or any other automation can silently clobber this resource's tags or be clobbered by them. Manage all tags of a project from a single state and never run two applies against the same project in parallel.
 
 ~> **Cannot manage tags that are mandatory at project creation.** This resource can only set a tag on a project that already exists, so it cannot supply tag values that meshStack requires when the project is created — the `meshstack_project` create fails before this resource ever runs. Set mandatory tags inline via `spec.tags` on `meshstack_project`.
 
@@ -70,7 +70,7 @@ Optional:
 
 ## Import
 
-Use the [`import` block](https://developer.hashicorp.com/terraform/language/import) with an appropriate `id` attribute, for example:
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
 
 ```terraform
 import {
@@ -83,12 +83,10 @@ To generate the full resource configuration from the existing remote state, add 
 
 ```shell
 tofu plan -generate-config-out=generated_resources.tf
-# Terraform equivalent:
-terraform plan -generate-config-out=generated_resources.tf
 ```
 
-Copy the generated configuration into your root module to start managing the resource with OpenTofu or Terraform.
-Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` / `terraform plan` afterwards to verify 
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
 that the configuration fully matches the imported state and that no unintended changes are pending.
-If the plan only shows the import of the resource (no other changes), you can run `tofu apply` / `terraform apply` to complete the import. From that point on,
-the resource is fully managed via OpenTofu or Terraform.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.

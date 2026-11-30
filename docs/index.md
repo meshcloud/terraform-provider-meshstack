@@ -7,7 +7,7 @@ description: |-
 
 # meshStack Provider
 
-The meshStack terraform provider is an open-source tool, licensed under the Apache-2.0, and is actively maintained by meshcloud GmbH. The provider exposes APIs of meshStack to manage resources as code.
+The meshStack provider for OpenTofu is an open-source tool, licensed under the Apache-2.0, and is actively maintained by meshcloud GmbH. The provider exposes APIs of meshStack to manage resources as code.
 
 **Note:** This provider version requires meshStack version 2026.47.0 or higher. The provider automatically validates version compatibility during initialization.
 
@@ -60,7 +60,7 @@ provider "meshstack" {
 
 ```terraform
 # An API key, with its secret exported as MESHSTACK_API_SECRET rather than written here, so that it
-# reaches neither the configuration nor terraform state.
+# reaches neither the configuration nor the state.
 provider "meshstack" {
   endpoint = "https://api.my.meshstack.io"
   apikey   = "API_KEY"
@@ -96,12 +96,12 @@ resource "meshstack_building_block" "team_a_sandbox" {
   Setting this here with the secret in `MESHSTACK_API_SECRET` keeps the secret out of the configuration and out of state.
 - `apisecret` (String, Sensitive) The client secret belonging to the API key, also read from `MESHSTACK_API_SECRET`.
   
-  Always set this through the environment: a value set here is written to Terraform state.
+  Always set this through the environment: a value set here is written to the state.
 - `apitoken` (String, Sensitive) A meshStack access token to send as it is, also read from `MESHSTACK_API_TOKEN`.
   
   The meshStack CLI does not renew this token and does not ask for a workspace, because the token already belongs to one. A typical use is the token of a building block runner, to see what a run sees. Such a token may not be allowed to list workspaces.
   
-  Always set this through the environment: a value set here is written to Terraform state.
+  Always set this through the environment: a value set here is written to the state.
 - `endpoint` (String) The URL of the meshStack API, such as `https://api.example.meshcloud.io`, also read from `MESHSTACK_ENDPOINT`, else taken from the current profile.
 - `profile` (String) The profile whose credentials and defaults this run uses, also read from `MESHSTACK_PROFILE`.
   

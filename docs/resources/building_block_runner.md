@@ -22,7 +22,7 @@ resource "meshstack_building_block_runner" "example" {
   }
 
   spec = {
-    display_name        = "My Terraform Runner"
+    display_name        = "My OpenTofu Runner"
     implementation_type = "TERRAFORM"
     public_key          = "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA...\n-----END PUBLIC KEY-----"
     restriction         = "PRIVATE"

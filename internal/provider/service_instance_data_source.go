@@ -88,7 +88,7 @@ func serviceInstanceSchemaAttributes(computed bool) map[string]schema.Attribute 
 				},
 				"parameters": schema.MapAttribute{
 					ElementType:         jsontypes.NormalizedType{},
-					MarkdownDescription: "Service instance parameters as JSON object. Use `jsondecode()` to work with the map values in Terraform.",
+					MarkdownDescription: "Service instance parameters as JSON object. Use `jsondecode()` to work with the map values.",
 					Computed:            true,
 				},
 			},

@@ -5,7 +5,7 @@ subcategory: ""
 description: |-
   Manage a workspace or tenant building block created from a building block definition (BBD).
   A building block is usually managed by the app team that owns its workspace; a platform operator typically only creates one directly to test a draft BBD in the operator's own workspace. Building blocks can depend on each other via parent_building_block_refs, forming a dependency hierarchy in which a child's inputs draw their values from a parent's outputs (see building block concepts https://docs.meshcloud.io/concepts/building-block/).
-  ~> User inputs that consumers cannot update: a change to a USER_INPUT whose all_inputs.<key>.updateable_by_consumer is false plans as an in-place update, but meshStack accepts it only from an API key with admin or platform operator permissions (ADM_BUILDINGBLOCK_SAVE, or MANAGED_BUILDINGBLOCK_SAVE for the definition's owning workspace). With any other API key, tofu apply -replace=<resource address> (or terraform apply -replace=...) replaces the building block on the next apply: it destroys the building block and creates it again with the new inputs.
+  ~> User inputs that consumers cannot update: a change to a USER_INPUT whose all_inputs.<key>.updateable_by_consumer is false plans as an in-place update, but meshStack accepts it only from an API key with admin or platform operator permissions (ADM_BUILDINGBLOCK_SAVE, or MANAGED_BUILDINGBLOCK_SAVE for the definition's owning workspace). With any other API key, tofu apply -replace=<resource address> replaces the building block on the next apply: it destroys the building block and creates it again with the new inputs.
   -> AI agents: Read the meshStack agent context https://docs.meshcloud.io/agent-context/index.md before you act, starting with its guardrails.
 ---
 
@@ -15,7 +15,7 @@ Manage a workspace or tenant building block created from a building block defini
 
 A building block is usually managed by the app team that owns its workspace; a platform operator typically only creates one directly to test a draft BBD in the operator's own workspace. Building blocks can depend on each other via `parent_building_block_refs`, forming a dependency hierarchy in which a child's inputs draw their values from a parent's outputs (see [building block concepts](https://docs.meshcloud.io/concepts/building-block/)).
 
-~> **User inputs that consumers cannot update:** a change to a `USER_INPUT` whose `all_inputs.<key>.updateable_by_consumer` is `false` plans as an in-place update, but meshStack accepts it only from an API key with admin or platform operator permissions (`ADM_BUILDINGBLOCK_SAVE`, or `MANAGED_BUILDINGBLOCK_SAVE` for the definition's owning workspace). With any other API key, `tofu apply -replace=<resource address>` (or `terraform apply -replace=...`) replaces the building block on the next apply: it destroys the building block and creates it again with the new inputs.
+~> **User inputs that consumers cannot update:** a change to a `USER_INPUT` whose `all_inputs.<key>.updateable_by_consumer` is `false` plans as an in-place update, but meshStack accepts it only from an API key with admin or platform operator permissions (`ADM_BUILDINGBLOCK_SAVE`, or `MANAGED_BUILDINGBLOCK_SAVE` for the definition's owning workspace). With any other API key, `tofu apply -replace=<resource address>` replaces the building block on the next apply: it destroys the building block and creates it again with the new inputs.
 
 -> **AI agents:** Read the [meshStack agent context](https://docs.meshcloud.io/agent-context/index.md) before you act, starting with its guardrails.
 
@@ -109,11 +109,11 @@ resource "meshstack_building_block" "example_tenant" {
 
 ### Optional
 
-> **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
+> **NOTE**: [Write-only arguments](https://opentofu.org/docs/language/ephemerality/write-only-attributes/) are supported in OpenTofu 1.11 and later.
 
 - `purge_on_delete` (Boolean) When true, deletes via the `DELETE /{uuid}/purge` sub-path, which requires admin authority (`ADM_BUILDINGBLOCK_DELETE`). This is a last resort option for stuck deletions.
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
-- `wait_for_completion` (Boolean, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Whether create and update wait until `status.action` is no longer `PENDING` or `IN_PROGRESS`. Defaults to `true`. If the building block then needs something (`PROVIDE_INPUT`, `APPROVE_RUN`, `WAITING_FOR_DEPENDENCY` or `REVIEW_ERRORS`), the apply ends with a warning; a postcondition on `self.status.succeeded` fails it instead. With `false`, the apply returns once meshStack has accepted the change. Deletion always waits until the building block is removed, so that dependent resources such as its definition can be deleted afterward; it fails at once when the building block waits for a person or a dependency. Each wait is bounded by `timeouts`. See [waiting for a run](https://docs.meshcloud.io/concepts/building-block/#waiting-for-a-run). Write-only: changing only this attribute plans no change.
+- `wait_for_completion` (Boolean, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Whether create and update wait until `status.action` is no longer `PENDING` or `IN_PROGRESS`. Defaults to `true`. If the building block then needs something (`PROVIDE_INPUT`, `APPROVE_RUN`, `WAITING_FOR_DEPENDENCY` or `REVIEW_ERRORS`), the apply ends with a warning; a postcondition on `self.status.succeeded` fails it instead. With `false`, the apply returns once meshStack has accepted the change. Deletion always waits until the building block is removed, so that dependent resources such as its definition can be deleted afterward; it fails at once when the building block waits for a person or a dependency. Each wait is bounded by `timeouts`. See [waiting for a run](https://docs.meshcloud.io/concepts/building-block/#waiting-for-a-run). Write-only: changing only this attribute plans no change.
 
 ### Read-Only
 
@@ -162,7 +162,7 @@ Optional:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Sensitive input value. Use `secret_value` for create/rotate and `secret_version` to control updates.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Sensitive input value. Use `secret_value` for create/rotate and `secret_version` to control updates.
 
 Optional:
 
@@ -269,7 +269,7 @@ Read-Only:
 
 ## Import
 
-Use the [`import` block](https://developer.hashicorp.com/terraform/language/import) with an appropriate `id` attribute, for example:
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
 
 ```terraform
 import {
@@ -282,28 +282,26 @@ To generate the full resource configuration from the existing remote state, add 
 
 ```shell
 tofu plan -generate-config-out=generated_resources.tf
-# Terraform equivalent:
-terraform plan -generate-config-out=generated_resources.tf
 ```
 
-Copy the generated configuration into your root module to start managing the resource with OpenTofu or Terraform.
-Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` / `terraform plan` afterwards to verify 
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
 that the configuration fully matches the imported state and that no unintended changes are pending.
-If the plan only shows the import of the resource (no other changes), you can run `tofu apply` / `terraform apply` to complete the import. From that point on,
-the resource is fully managed via OpenTofu or Terraform.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.
 
 ### Handling Write-Only Attributes (Secrets)
 
-This resource uses write-only attributes for secret values (`secret_value`). Because OpenTofu and Terraform cannot
+This resource uses write-only attributes for secret values (`secret_value`). Because OpenTofu cannot
 read write-only values back from the provider, the generated configuration will contain `secret_value = null` placeholders
-that must be replaced before `tofu plan` / `terraform plan` can succeed.
+that must be replaced before `tofu plan` can succeed.
 
 You must replace each `secret_value = null` with an actual value and decide how to manage `secret_version`
-before running `tofu plan` / `terraform plan`. See the schema documentation above for details on `secret_value`,
+before running `tofu plan`. See the schema documentation above for details on `secret_value`,
 `secret_version`, and `secret_hash`.
 
-For a value kept in config or state rather than supplied via an [`ephemeral`](https://developer.hashicorp.com/terraform/language/resources/ephemeral)
-resource, the [`provider::meshstack::non_ephemeral_secret`](../functions/non_ephemeral_secret.md) function fills in both
+For a value kept in config or state, which an [`ephemeral`](https://opentofu.org/docs/language/ephemerality/ephemeral-resources/)
+resource would keep out of both, the [`provider::meshstack::non_ephemeral_secret`](../functions/non_ephemeral_secret.md) function fills in both
 `secret_value` and a matching `secret_version` in one call, so the secret is sent again whenever the value changes.
 Prefer an `ephemeral` resource where practical, or keyless authentication such as workload identity federation.
 

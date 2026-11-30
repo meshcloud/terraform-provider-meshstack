@@ -4,6 +4,6 @@ data "meshstack_building_block_runner" "example" {
     owned_by_workspace = "my-workspace"
   }
   spec = {
-    display_name = "My Terraform Runner"
+    display_name = "My OpenTofu Runner"
   }
 }

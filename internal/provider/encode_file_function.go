@@ -28,7 +28,7 @@ func (e encodeFileFunction) Definition(ctx context.Context, request function.Def
 		Return:  function.StringReturn{},
 		Summary: "Encode file content as a base64 data blob",
 		MarkdownDescription: "Encodes already-loaded file content as a base64 data blob. " +
-			"Due to Terraform's limitation of representing all values as strings, this function only works with text content. " +
+			"Due to OpenTofu's limitation of representing all values as strings, this function only works with text content. " +
 			"MIME type detection may be added in a future version. " +
 			"This can be used e.g. for Building Block Definition inputs with type " + client.MeshBuildingBlockIOTypeFile.Markdown() +
 			", where the MIME type is ignored by the runner implementation. " +

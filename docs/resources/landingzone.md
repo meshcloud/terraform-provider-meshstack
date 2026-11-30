@@ -98,7 +98,7 @@ Required:
 
 Optional:
 
-- `tags` (Map of List of String) Tags of `meshLandingZone`. Only the tags you declare here are managed by Terraform; restricted-tag defaults meshStack injects are not tracked and never show as drift.
+- `tags` (Map of List of String) Tags of `meshLandingZone`. Only the tags you declare here are managed; restricted-tag defaults meshStack injects are not tracked and never show as drift.
 
 
 <a id="nestedatt--spec"></a>
@@ -130,7 +130,7 @@ Optional:
 - `aws` (Attributes) AWS platform properties. (see [below for nested schema](#nestedatt--spec--platform_properties--aws))
 - `azure` (Attributes) Azure platform properties. (see [below for nested schema](#nestedatt--spec--platform_properties--azure))
 - `azurerg` (Attributes) Azure Resource Group platform properties. (see [below for nested schema](#nestedatt--spec--platform_properties--azurerg))
-- `custom` (Attributes) Custom platform properties. Custom platforms do not require any platform-specific configuration properties, so this is intentionally an empty object (`{}`). Simply set `custom = {}` in your Terraform configuration. (see [below for nested schema](#nestedatt--spec--platform_properties--custom))
+- `custom` (Attributes) Custom platform properties. Custom platforms do not require any platform-specific configuration properties, so this is intentionally an empty object (`{}`). Simply set `custom = {}`. (see [below for nested schema](#nestedatt--spec--platform_properties--custom))
 - `gcp` (Attributes) GCP platform properties. (see [below for nested schema](#nestedatt--spec--platform_properties--gcp))
 - `kubernetes` (Attributes) Kubernetes platform properties. (see [below for nested schema](#nestedatt--spec--platform_properties--kubernetes))
 - `openshift` (Attributes) OpenShift platform properties. (see [below for nested schema](#nestedatt--spec--platform_properties--openshift))
@@ -407,7 +407,7 @@ Read-Only:
 
 ## Import
 
-Use the [`import` block](https://developer.hashicorp.com/terraform/language/import) with an appropriate `id` attribute, for example:
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
 
 ```terraform
 import {
@@ -420,12 +420,10 @@ To generate the full resource configuration from the existing remote state, add 
 
 ```shell
 tofu plan -generate-config-out=generated_resources.tf
-# Terraform equivalent:
-terraform plan -generate-config-out=generated_resources.tf
 ```
 
-Copy the generated configuration into your root module to start managing the resource with OpenTofu or Terraform.
-Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` / `terraform plan` afterwards to verify 
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
 that the configuration fully matches the imported state and that no unintended changes are pending.
-If the plan only shows the import of the resource (no other changes), you can run `tofu apply` / `terraform apply` to complete the import. From that point on,
-the resource is fully managed via OpenTofu or Terraform.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.

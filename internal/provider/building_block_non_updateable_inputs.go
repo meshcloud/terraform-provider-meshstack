@@ -22,7 +22,7 @@ const buildingBlockInputUpdateableByConsumerDescription = "Whether a consumer ca
 const operatorPermissions = "admin or platform operator permissions (`ADM_BUILDINGBLOCK_SAVE`, or " +
 	"`MANAGED_BUILDINGBLOCK_SAVE` for the definition's owning workspace)"
 
-const replaceBuildingBlockHint = "`tofu apply -replace=<resource address>` (or `terraform apply -replace=...`) replaces " +
+const replaceBuildingBlockHint = "`tofu apply -replace=<resource address>` replaces " +
 	"the building block on the next apply: it destroys the building block and creates it again with the new inputs."
 
 func buildingBlockInputPath(key string) path.Path {

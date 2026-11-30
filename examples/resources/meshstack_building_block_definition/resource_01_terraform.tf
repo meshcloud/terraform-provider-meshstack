@@ -1,4 +1,4 @@
-# This example uses the Terraform implementation and defines all optional attributes
+# This example uses the OpenTofu implementation and defines all optional attributes
 resource "meshstack_building_block_definition" "example_01_terraform" {
   metadata = {
     owned_by_workspace = data.meshstack_workspace.example.metadata.name
@@ -23,14 +23,14 @@ resource "meshstack_building_block_definition" "example_01_terraform" {
     notification_subscribers  = ["user:some-username", "email:ops@example.com"]                                                    # Optional, note user: and email: prefix
 
     # Optional: the run triggers that need an approval before meshStack applies the run. Defaults to no approval.
-    # Only the Terraform implementation supports approvals.
+    # Only the OpenTofu implementation supports approvals.
     approval_policies = {
       version_upgrade = true
       manual_triggers = true
     }
 
     # Optional: schedule for drift detection or drift reconciliation. Defaults to mode = "DISABLED".
-    # DRIFT_DETECTION reports drift with a dry run and needs the Terraform implementation. DRIFT_RECONCILIATION
+    # DRIFT_DETECTION reports drift with a dry run and needs the OpenTofu implementation. DRIFT_RECONCILIATION
     # fixes drift with a real run and needs it too unless automatic_approval is true. Manual building blocks take no schedule.
     schedule = {
       mode      = "DRIFT_DETECTION"

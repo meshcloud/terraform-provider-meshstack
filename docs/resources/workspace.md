@@ -53,7 +53,7 @@ Required:
 
 Optional:
 
-- `tags` (Map of List of String) Tags of `meshWorkspace`. Only the tags you declare here are managed by Terraform.
+- `tags` (Map of List of String) Tags of `meshWorkspace`. Only the tags you declare here are managed.
 
 Read-Only:
 
@@ -83,7 +83,7 @@ Read-Only:
 
 ## Import
 
-Use the [`import` block](https://developer.hashicorp.com/terraform/language/import) with an appropriate `id` attribute, for example:
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
 
 ```terraform
 import {
@@ -96,12 +96,10 @@ To generate the full resource configuration from the existing remote state, add 
 
 ```shell
 tofu plan -generate-config-out=generated_resources.tf
-# Terraform equivalent:
-terraform plan -generate-config-out=generated_resources.tf
 ```
 
-Copy the generated configuration into your root module to start managing the resource with OpenTofu or Terraform.
-Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` / `terraform plan` afterwards to verify 
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
 that the configuration fully matches the imported state and that no unintended changes are pending.
-If the plan only shows the import of the resource (no other changes), you can run `tofu apply` / `terraform apply` to complete the import. From that point on,
-the resource is fully managed via OpenTofu or Terraform.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.

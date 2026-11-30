@@ -49,7 +49,7 @@ func azureReplicationConfigSchema() schema.Attribute {
 				Required:            true,
 				Attributes: map[string]schema.Attribute{
 					"client_id": requiredString("The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID."),
-					"object_id": requiredString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center."),
+					"object_id": requiredString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center."),
 					"auth":      azureAuthSchema(),
 				},
 			},
@@ -150,7 +150,7 @@ func azureMeteringConfigSchema() schema.Attribute {
 				Required:            true,
 				Attributes: map[string]schema.Attribute{
 					"client_id": requiredString("The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID"),
-					"object_id": requiredString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center."),
+					"object_id": requiredString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center."),
 					"auth":      azureAuthSchema(),
 				},
 			},
@@ -182,7 +182,7 @@ func azureRgReplicationConfigSchema() schema.Attribute {
 				Required:            true,
 				Attributes: map[string]schema.Attribute{
 					"client_id": requiredString("The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID"),
-					"object_id": requiredString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center."),
+					"object_id": requiredString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center."),
 					"auth":      azureAuthSchema(),
 				},
 			},

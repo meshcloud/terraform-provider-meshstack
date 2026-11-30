@@ -119,7 +119,7 @@ func tagsAttribute(opts tagsOptions) schema.MapAttribute {
 		return a
 	}
 
-	a.MarkdownDescription += " Only the tags you declare here are managed by Terraform"
+	a.MarkdownDescription += " Only the tags you declare here are managed"
 	if opts.Restricted {
 		// These kinds also get restricted-tag defaults injected by the backend that the caller may not
 		// manage; call that out so their appearing untracked isn't surprising.

@@ -2,16 +2,16 @@
 name: terraform-provider-meshstack
 description: >
   Manage meshStack building block definitions and building blocks as code with the meshStack
-  Terraform/OpenTofu provider. Covers login, looking up objects, creating and releasing a
+  provider for OpenTofu. Covers login, looking up objects, creating and releasing a
   definition, adding, changing, upgrading and deleting a building block, waiting for runs and
   approvals, and importing what exists. Use when asked to write or change `meshstack_*` HCL, to
-  order or update a building block through Terraform, to publish a definition version, or to bring
-  meshStack objects under Terraform. In a clone of the provider repository, also use it to dump an
+  order or update a building block through OpenTofu, to publish a definition version, or to bring
+  meshStack objects under OpenTofu. In a clone of the provider repository, also use it to dump an
   acceptance test's HCL and to run a config against a dev build, to reproduce a provider bug or to
   prototype a demo.
 ---
 
-# meshStack Terraform provider
+# meshStack provider for OpenTofu
 
 This skill is for agents and people who **use** the provider. Its last section,
 [Run a config against a dev build](#run-a-config-against-a-dev-build), is for contributors who
@@ -21,7 +21,7 @@ resources.
 New to meshStack? Start at the [meshStack agent context](https://docs.meshcloud.io/agent-context/index.md).
 It explains what meshStack is, the concepts, and the tasks, and it links back here for the HCL.
 
-The [registry documentation](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs)
+The [registry documentation](https://search.opentofu.org/provider/meshcloud/meshstack/latest)
 describes every attribute. When this skill and the registry disagree, trust the registry. Checking
 runs and reading their logs belongs to the
 [`meshstack-cli` skill](https://raw.githubusercontent.com/meshcloud/meshstack-cli/main/skills/meshstack-cli/SKILL.md).
@@ -30,12 +30,12 @@ To build a definition from a ready-made module, start with the
 
 | Resource | Manages |
 |---|---|
-| [`meshstack_building_block_definition`](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs/resources/building_block_definition) | a definition and all its versions, in one resource |
-| [`meshstack_building_block`](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs/resources/building_block) | one building block on a workspace or a tenant |
+| [`meshstack_building_block_definition`](https://search.opentofu.org/provider/meshcloud/meshstack/latest/docs/resources/building_block_definition) | a definition and all its versions, in one resource |
+| [`meshstack_building_block`](https://search.opentofu.org/provider/meshcloud/meshstack/latest/docs/resources/building_block) | one building block on a workspace or a tenant |
 
 v0.28.0 removed `meshstack_building_block_v2` and `meshstack_buildingblock`. Write
 `meshstack_building_block`, and move old ones as [Import existing objects](#import-existing-objects)
-shows. The commands below use `tofu`; `terraform` takes the same arguments.
+shows.
 
 ## Get a working config
 
@@ -87,7 +87,7 @@ An agent that runs without a human, such as a CI job or a scheduled run, uses an
 Give the key only the [permissions](https://docs.meshcloud.io/api/authentication/api-permissions/)
 the configuration needs. Leave the provider block empty and set `MESHSTACK_ENDPOINT`,
 `MESHSTACK_API_KEY` and `MESHSTACK_API_SECRET` from the secret store of the CI system. Never set
-`apisecret` in the provider block: Terraform then writes the secret to state. An API key needs no
+`apisecret` in the provider block: the secret is then written to state. An API key needs no
 workspace, but set `workspace` or `MESHSTACK_WORKSPACE` when the configuration reads its workspace
 from the provider, as the next section shows.
 
@@ -114,7 +114,7 @@ uuids into the configuration. Examples:
   newest including a draft, and `versions["v2"]` version 2.
 - `meshstack_building_blocks` filters by `owned_by_workspace`, `name`, `definition_uuid`,
   `health_status`, `action` and more: see its
-  [registry page](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs/data-sources/building_blocks).
+  [registry page](https://search.opentofu.org/provider/meshcloud/meshstack/latest/docs/datasources/building_blocks).
 
 The provider does not show which inputs a definition version declares. Read them with the CLI, as
 [Ordering a building block](https://raw.githubusercontent.com/meshcloud/meshstack-cli/main/skills/meshstack-cli/SKILL.md#ordering-a-building-block)
@@ -137,7 +137,7 @@ A definition belongs to the platform team's workspace. It starts as a draft, wit
   instead of their platform or platform type.
 - Approval gates (`spec.approval_policies`) and drift detection need the `terraform`
   implementation. See the
-  [registry page](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs/resources/building_block_definition)
+  [registry page](https://search.opentofu.org/provider/meshcloud/meshstack/latest/docs/resources/building_block_definition)
   for every input and output attribute.
 - The example writes secrets such as `ssh_private_key.secret_value` and a sensitive `argument` as
   literals. Feed them from an ephemeral variable instead, as for a sensitive input of a building
@@ -190,8 +190,7 @@ A sensitive input takes `sensitive = { secret_value = var.<name>, secret_version
 `value`. The tenant example writes a literal there; declare the variable with `sensitive = true` and
 `ephemeral = true` instead, so the value is neither in the code nor in state. Change
 `secret_version` to send a new value. Set `TF_VAR_<name>` for the plan and again for the apply,
-because a saved plan does not keep an ephemeral value. This needs Terraform or OpenTofu 1.11 or
-later.
+because a saved plan does not keep an ephemeral value. This needs OpenTofu 1.11 or later.
 
 ## Change the inputs of a building block
 
@@ -314,11 +313,11 @@ meshStack. The config makes real changes there, so never point it at a productio
 says where the endpoint and the key come from.
 
 Build the provider into the repository root once, and point a CLI config of its own at it, so that
-your global `~/.terraformrc` stays unchanged:
+your global CLI config `~/.tofurc` stays unchanged:
 
 ```sh
 task build
-cat > "$HOME/.terraformrc.dev" <<EOF
+cat > "$HOME/.tofurc.dev" <<EOF
 provider_installation {
   dev_overrides {
     "meshcloud/meshstack" = "$PWD"
@@ -331,7 +330,7 @@ EOF
 Then, in every shell that runs the config:
 
 ```sh
-export TF_CLI_CONFIG_FILE=$HOME/.terraformrc.dev
+export TF_CLI_CONFIG_FILE=$HOME/.tofurc.dev
 set -a && source .env && set +a
 cd scratch/TestAccBuildingBlock/01_workspace_lifecycle/step01
 tofu plan

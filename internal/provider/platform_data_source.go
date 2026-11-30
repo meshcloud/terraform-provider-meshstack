@@ -311,7 +311,7 @@ func aksReplicationConfigDataSourceSchema() schema.Attribute {
 					"client_id":    computedString("The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID'."),
 					"auth":         azureAuthConfigDataSourceSchema(),
 					"entra_tenant": computedString("Domain name or ID of the Entra Tenant that holds the Service Principal."),
-					"object_id":    computedString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center."),
+					"object_id":    computedString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center."),
 				},
 			},
 			"aks_subscription_id":        computedString("Subscription ID for the AKS cluster"),
@@ -412,7 +412,7 @@ func azureReplicationConfigDataSourceSchema() schema.Attribute {
 				Attributes: map[string]schema.Attribute{
 					"client_id": computedString("The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID"),
 					"auth":      azureAuthConfigDataSourceSchema(),
-					"object_id": computedString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center."),
+					"object_id": computedString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center."),
 				},
 			},
 			"update_subscription_name": computedBool("Update existing subscription names to match the subscription name pattern during replication."),
@@ -538,7 +538,7 @@ func azureRgReplicationConfigDataSourceSchema() schema.Attribute {
 				Attributes: map[string]schema.Attribute{
 					"client_id": computedString("The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID"),
 					"auth":      azureAuthConfigDataSourceSchema(),
-					"object_id": computedString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center."),
+					"object_id": computedString("The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center."),
 				},
 			},
 			"subscription":                computedString("The Subscription that will contain all the created Resource Groups. Once you set the Subscription, you must not change it."),

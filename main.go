@@ -15,12 +15,7 @@ import (
 // ensure the documentation is formatted properly.
 //go:generate tofu fmt -recursive ./examples/
 
-// Run the docs generation tool, check its repository for more information on how it works and how docs
-// can be customized.
-//go:generate tools/generate-docs.sh
-
-// Update generated documentation with the current version requirement
-//go:generate go run ./tools/update-docs-version
+//go:generate go run ./tools/generate-docs
 
 var (
 	// these will be set by the goreleaser configuration

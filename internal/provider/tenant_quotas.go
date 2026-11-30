@@ -72,7 +72,7 @@ func quotaRealizationWarning(requested, applied map[string]int64) (summary, deta
 		strings.Join(lines, "\n") +
 		"\n\nRequested quotas are applied as configured when the tenant is created, so a difference means the " +
 		"tenant's quotas were changed after creation — a platform operator adjusted them, or a quota request " +
-		"filed in the meshStack panel was approved. Terraform cannot reconcile this: spec.requested_quotas is " +
+		"filed in the meshStack panel was approved. OpenTofu cannot reconcile this: spec.requested_quotas is " +
 		"create-only. Review the tenant's quotas in the meshStack panel (Tenant > Settings > Quotas), and align " +
 		"spec.requested_quotas with the applied values to silence this warning."
 	return summary, detail, true

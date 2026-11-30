@@ -33,19 +33,19 @@ func (f nonEphemeralSecretFunction) Definition(ctx context.Context, request func
 			// Terraform cannot descend into a wholly unknown result to null the write only
 			// secret_value, so take the call ourselves and return a known object instead.
 			AllowUnknownValues:  true,
-			MarkdownDescription: "The secret value, stored in Terraform config or state rather than supplied via an `ephemeral` resource.",
+			MarkdownDescription: "The secret value, stored in config or state. An `ephemeral` resource keeps a secret out of both.",
 		}},
 		Return:  function.ObjectReturn{AttributeTypes: nonEphemeralSecretReturnTypes},
 		Summary: "Build a secret block from a value stored in config or state, keyed for rotation by its hash",
 		MarkdownDescription: "Builds the `sensitive` secret block used across the provider (for example " +
 			"`meshstack_platform`, `meshstack_integration`, `meshstack_building_block`) from a secret value that " +
-			"lives in Terraform config or state. It sets `secret_value` to the value and `secret_version` to " +
+			"lives in config or state. It sets `secret_value` to the value and `secret_version` to " +
 			"`sha256(secret_value)`. Change the value and the version changes with it, which sends the write only " +
 			"`secret_value` to the backend again. Leave the value alone and there is no diff. This is the " +
 			"documented `secret_version = nonsensitive(sha256(<secret_value>))` workaround in one call.\n\n" +
 			"When the value is sensitive, for example a `sensitive` variable, wrap the argument in " +
 			"`nonsensitive(...)`: `access_token = provider::meshstack::non_ephemeral_secret(nonsensitive(var.access_token))`. " +
-			"Terraform and OpenTofu mark the whole result of a function call sensitive when any argument is, which " +
+			"OpenTofu marks the whole result of a function call sensitive when any argument is, which " +
 			"would hide `secret_version` as `(sensitive value)` and remove the visible rotation trigger this " +
 			"function is for. Stripping the mark is safe here. `secret_value` is a write only attribute, so it " +
 			"never reaches state and shows only as a placeholder in plans. `secret_version` is a `sha256` of the " +

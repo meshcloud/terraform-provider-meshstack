@@ -17,7 +17,7 @@ func tagsMapAttribute(objectName string) schema.MapAttribute {
 	return schema.MapAttribute{
 		MarkdownDescription: "All tags to set on the " + objectName + ". This map is authoritative: every apply writes " +
 			"exactly these tags, so any tag not listed here is removed. Only these keys are tracked on refresh — " +
-			"tags added under other keys outside Terraform do not show up as drift.",
+			"tags added under other keys elsewhere do not show up as drift.",
 		ElementType: types.ListType{ElemType: types.StringType},
 		Required:    true,
 	}

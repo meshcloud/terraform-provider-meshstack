@@ -46,7 +46,7 @@ func (r *workspaceUserGroupMemberResource) Configure(_ context.Context, req reso
 func (r *workspaceUserGroupMemberResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "One member of a workspace user group. Use it to add a user to a group whose other members " +
-			"are managed elsewhere, for example in meshPanel or in another Terraform configuration.\n\n" +
+			"are managed elsewhere, for example in meshPanel or in another configuration.\n\n" +
 			"~> **Do not combine with `spec.members`.** If `meshstack_workspace_user_group` sets `spec.members` for the same " +
 			"group, each apply of one resource removes the members the other adds.\n\n" +
 			"~> **The whole group is written on every change.** The meshObject API has no endpoint for a single member, so " +
@@ -111,7 +111,7 @@ func (r *workspaceUserGroupMemberResource) Read(ctx context.Context, req resourc
 
 func (r *workspaceUserGroupMemberResource) Update(_ context.Context, _ resource.UpdateRequest, resp *resource.UpdateResponse) {
 	resp.Diagnostics.AddError("Workspace user group member cannot be updated",
-		"Every attribute of meshstack_workspace_user_group_member forces a new resource, so Terraform never updates one in place.")
+		"Every attribute of meshstack_workspace_user_group_member forces a new resource, so one is never updated in place.")
 }
 
 func (r *workspaceUserGroupMemberResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

@@ -19,7 +19,7 @@ resource "meshstack_building_block_runner" "example" {
   }
 
   spec = {
-    display_name        = "My Terraform Runner"
+    display_name        = "My OpenTofu Runner"
     implementation_type = "GITHUB_WORKFLOW"
     public_key          = <<-EOT
       -----BEGIN PUBLIC KEY-----

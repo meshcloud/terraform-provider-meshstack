@@ -5,7 +5,7 @@ subcategory: ""
 description: |-
   Represents a meshStack platform.
   Please note that for the meshPlatform, the following limitations apply:
-  Deleting and re-creating a platform with the same identifier is not possible. Once you have used a platform identifier, you cannot use it again, even if the platform has been deleted. You may run into this issue when you attempt to modify an immutable attribute and terraform therefore attempts to replace (i.e., delete and recreate) the entire platform, which will result in an error with a status code of 409 due to the identifier already being used by a deleted platform.Changing the owning workspace of a platform (metadata.owned_by_workspace) is not possible. To transfer the ownership of a platform, you must use meshPanel.
+  Deleting and re-creating a platform with the same identifier is not possible. Once you have used a platform identifier, you cannot use it again, even if the platform has been deleted. You may run into this issue when you attempt to modify an immutable attribute and OpenTofu therefore attempts to replace (i.e., delete and recreate) the entire platform, which will result in an error with a status code of 409 due to the identifier already being used by a deleted platform.Changing the owning workspace of a platform (metadata.owned_by_workspace) is not possible. To transfer the ownership of a platform, you must use meshPanel.
 ---
 
 # meshstack_platform (Resource)
@@ -13,7 +13,7 @@ description: |-
 Represents a meshStack platform.
 
 Please note that for the meshPlatform, the following limitations apply:
-* Deleting and re-creating a platform with the same identifier is not possible. Once you have used a platform identifier, you cannot use it again, even if the platform has been deleted. You may run into this issue when you attempt to modify an immutable attribute and terraform therefore attempts to replace (i.e., delete and recreate) the entire platform, which will result in an error with a status code of `409` due to the identifier already being used by a deleted platform.
+* Deleting and re-creating a platform with the same identifier is not possible. Once you have used a platform identifier, you cannot use it again, even if the platform has been deleted. You may run into this issue when you attempt to modify an immutable attribute and OpenTofu therefore attempts to replace (i.e., delete and recreate) the entire platform, which will result in an error with a status code of `409` due to the identifier already being used by a deleted platform.
 * Changing the owning workspace of a platform (`metadata.owned_by_workspace`) is not possible. To transfer the ownership of a platform, you must use meshPanel.
 
 ## Example Usage
@@ -796,7 +796,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The Access Token of the service account for replicator access.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) The Access Token of the service account for replicator access.
 
 Optional:
 
@@ -843,7 +843,7 @@ Optional:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The Access Token of the service account for replicator access.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) The Access Token of the service account for replicator access.
 
 Optional:
 
@@ -868,7 +868,7 @@ meshStack supports 2 types of authentication for Azure service principals:
 2. **Credential-based authentication**: Uses client secrets for authentication. Provide the `credential` block with the plaintext secret. (see [below for nested schema](#nestedatt--spec--config--aks--replication--service_principal--auth))
 - `client_id` (String) The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID'.
 - `entra_tenant` (String) Domain name or ID of the Entra Tenant that holds the Service Principal.
-- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center.
+- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center.
 
 <a id="nestedatt--spec--config--aks--replication--service_principal--auth"></a>
 ### Nested Schema for `spec.config.aks.replication.service_principal.auth`
@@ -886,7 +886,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Client secret (if type is credential)
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Client secret (if type is credential)
 
 Optional:
 
@@ -958,7 +958,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) AWS secret key for service user
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) AWS secret key for service user
 
 Optional:
 
@@ -1051,7 +1051,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) AWS secret key for service user
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) AWS secret key for service user
 
 Optional:
 
@@ -1124,7 +1124,7 @@ Optional:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The AWS IAM Identity Center SCIM Access Token that was generated via the Automatic provisioning config in AWS IAM Identity Center.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) The AWS IAM Identity Center SCIM Access Token that was generated via the Automatic provisioning config in AWS IAM Identity Center.
 
 Optional:
 
@@ -1232,7 +1232,7 @@ meshStack supports 2 types of authentication for Azure service principals:
 
 2. **Credential-based authentication**: Uses client secrets for authentication. Provide the `credential` block with the plaintext secret. (see [below for nested schema](#nestedatt--spec--config--azure--metering--service_principal--auth))
 - `client_id` (String) The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID
-- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center.
+- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center.
 
 <a id="nestedatt--spec--config--azure--metering--service_principal--auth"></a>
 ### Nested Schema for `spec.config.azure.metering.service_principal.auth`
@@ -1250,7 +1250,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Client secret (if type is credential)
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Client secret (if type is credential)
 
 Optional:
 
@@ -1298,7 +1298,7 @@ meshStack supports 2 types of authentication for Azure service principals:
 
 2. **Credential-based authentication**: Uses client secrets for authentication. Provide the `credential` block with the plaintext secret. (see [below for nested schema](#nestedatt--spec--config--azure--replication--service_principal--auth))
 - `client_id` (String) The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID.
-- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center.
+- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center.
 
 <a id="nestedatt--spec--config--azure--replication--service_principal--auth"></a>
 ### Nested Schema for `spec.config.azure.replication.service_principal.auth`
@@ -1316,7 +1316,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Client secret (if type is credential)
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Client secret (if type is credential)
 
 Optional:
 
@@ -1419,7 +1419,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Client secret (if type is credential)
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Client secret (if type is credential)
 
 Optional:
 
@@ -1521,7 +1521,7 @@ meshStack supports 2 types of authentication for Azure service principals:
 
 2. **Credential-based authentication**: Uses client secrets for authentication. Provide the `credential` block with the plaintext secret. (see [below for nested schema](#nestedatt--spec--config--azurerg--replication--service_principal--auth))
 - `client_id` (String) The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID
-- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center.
+- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center.
 
 <a id="nestedatt--spec--config--azurerg--replication--service_principal--auth"></a>
 ### Nested Schema for `spec.config.azurerg.replication.service_principal.auth`
@@ -1539,7 +1539,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Client secret (if type is credential)
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Client secret (if type is credential)
 
 Optional:
 
@@ -1675,7 +1675,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Base64 encoded credentials.json file for a GCP ServiceAccount.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Base64 encoded credentials.json file for a GCP ServiceAccount.
 
 Optional:
 
@@ -1754,7 +1754,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Base64 encoded credentials.json file for a GCP ServiceAccount.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Base64 encoded credentials.json file for a GCP ServiceAccount.
 
 Optional:
 
@@ -1831,7 +1831,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The Access Token of the service account for replicator access.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) The Access Token of the service account for replicator access.
 
 Optional:
 
@@ -1873,7 +1873,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The Access Token of the service account for replicator access.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) The Access Token of the service account for replicator access.
 
 Optional:
 
@@ -1920,7 +1920,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The Access Token of the service account for replicator access.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) The Access Token of the service account for replicator access.
 
 Optional:
 
@@ -1969,7 +1969,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The Access Token of the service account for replicator access.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) The Access Token of the service account for replicator access.
 
 Optional:
 
@@ -2060,7 +2060,7 @@ Read-Only:
 
 ## Import
 
-Use the [`import` block](https://developer.hashicorp.com/terraform/language/import) with an appropriate `id` attribute, for example:
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
 
 ```terraform
 import {
@@ -2073,28 +2073,26 @@ To generate the full resource configuration from the existing remote state, add 
 
 ```shell
 tofu plan -generate-config-out=generated_resources.tf
-# Terraform equivalent:
-terraform plan -generate-config-out=generated_resources.tf
 ```
 
-Copy the generated configuration into your root module to start managing the resource with OpenTofu or Terraform.
-Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` / `terraform plan` afterwards to verify 
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
 that the configuration fully matches the imported state and that no unintended changes are pending.
-If the plan only shows the import of the resource (no other changes), you can run `tofu apply` / `terraform apply` to complete the import. From that point on,
-the resource is fully managed via OpenTofu or Terraform.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.
 
 ### Handling Write-Only Attributes (Secrets)
 
-This resource uses write-only attributes for secret values (`secret_value`). Because OpenTofu and Terraform cannot
+This resource uses write-only attributes for secret values (`secret_value`). Because OpenTofu cannot
 read write-only values back from the provider, the generated configuration will contain `secret_value = null` placeholders
-that must be replaced before `tofu plan` / `terraform plan` can succeed.
+that must be replaced before `tofu plan` can succeed.
 
 You must replace each `secret_value = null` with an actual value and decide how to manage `secret_version`
-before running `tofu plan` / `terraform plan`. See the schema documentation above for details on `secret_value`,
+before running `tofu plan`. See the schema documentation above for details on `secret_value`,
 `secret_version`, and `secret_hash`.
 
-For a value kept in config or state rather than supplied via an [`ephemeral`](https://developer.hashicorp.com/terraform/language/resources/ephemeral)
-resource, the [`provider::meshstack::non_ephemeral_secret`](../functions/non_ephemeral_secret.md) function fills in both
+For a value kept in config or state, which an [`ephemeral`](https://opentofu.org/docs/language/ephemerality/ephemeral-resources/)
+resource would keep out of both, the [`provider::meshstack::non_ephemeral_secret`](../functions/non_ephemeral_secret.md) function fills in both
 `secret_value` and a matching `secret_version` in one call, so the secret is sent again whenever the value changes.
 Prefer an `ephemeral` resource where practical, or keyless authentication such as workload identity federation.
 

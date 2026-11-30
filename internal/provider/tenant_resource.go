@@ -131,7 +131,7 @@ func (r *tenantResource) Create(ctx context.Context, req resource.CreateRequest,
 	case awaitErr != nil:
 		resp.Diagnostics.AddError("Failed to await tenant creation", fmt.Sprintf(
 			"meshStack created tenant %s, but waiting for its creation to complete failed: %s. "+
-				"Terraform keeps the tenant in the state and marks it as tainted, so the next apply replaces it.",
+				"OpenTofu keeps the tenant in the state and marks it as tainted, so the next apply replaces it.",
 			*tenant.Metadata.Uuid, awaitErr,
 		))
 	}
@@ -187,7 +187,7 @@ func (r *tenantResource) Update(ctx context.Context, req resource.UpdateRequest,
 			"Unsupported operation: a tenant can't be updated in place; only wait_for_completion, wait_for_deletion and timeouts may be changed. "+
 				"The meshTenant API is create/delete only. In particular, quotas can only be set at creation — "+
 				"change a live tenant's quotas via a quota request in the meshStack panel (Tenant > Settings > "+
-				"Quotas), which is subject to platform-operator approval, not through Terraform.",
+				"Quotas), which is subject to manual platform-operator approval.",
 		)
 		return
 	}

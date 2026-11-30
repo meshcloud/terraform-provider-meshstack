@@ -204,7 +204,7 @@ Read-Only:
 - `auth` (Attributes) Authentication configuration (see [below for nested schema](#nestedatt--platforms--spec--config--aks--replication--service_principal--auth))
 - `client_id` (String) The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID'.
 - `entra_tenant` (String) Domain name or ID of the Entra Tenant that holds the Service Principal.
-- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center.
+- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center.
 
 <a id="nestedatt--platforms--spec--config--aks--replication--service_principal--auth"></a>
 ### Nested Schema for `platforms.spec.config.aks.replication.service_principal.auth`
@@ -650,7 +650,7 @@ Read-Only:
 
 - `auth` (Attributes) Authentication configuration (see [below for nested schema](#nestedatt--platforms--spec--config--azure--replication--service_principal--auth))
 - `client_id` (String) The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID
-- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center.
+- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center.
 
 <a id="nestedatt--platforms--spec--config--azure--replication--service_principal--auth"></a>
 ### Nested Schema for `platforms.spec.config.azure.replication.service_principal.auth`
@@ -729,7 +729,7 @@ Read-Only:
 
 - `auth` (Attributes) Authentication configuration (see [below for nested schema](#nestedatt--platforms--spec--config--azurerg--replication--service_principal--auth))
 - `client_id` (String) The Application (Client) ID. In Azure Portal, this is the Application ID of the 'Enterprise Application' but can also be retrieved via the 'App Registration' object as 'Application (Client) ID
-- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using our Terraform provider) or from Enterprise applications pane in Microsoft Entra admin center.
+- `object_id` (String) The Object ID of the Enterprise Application. You can get this Object ID via the API (e.g. when using this provider) or from Enterprise applications pane in Microsoft Entra admin center.
 
 <a id="nestedatt--platforms--spec--config--azurerg--replication--service_principal--auth"></a>
 ### Nested Schema for `platforms.spec.config.azurerg.replication.service_principal.auth`

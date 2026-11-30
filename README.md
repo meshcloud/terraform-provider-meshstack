@@ -1,15 +1,17 @@
-# meshStack Terraform Provider
+# meshStack Provider for OpenTofu
 
-The official [Terraform](https://www.terraform.io) provider for [meshStack](https://www.meshcloud.io)
+The official [OpenTofu](https://opentofu.org) provider for [meshStack](https://www.meshcloud.io)
 by meshcloud. It lets you manage meshStack resources — workspaces, projects, building blocks, tenants,
 and more — as code.
 
-The provider is published on the Terraform Registry, with full documentation and examples:
-**[registry.terraform.io/providers/meshcloud/meshstack](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs)**.
+The provider is published on the OpenTofu Registry, with full documentation and examples:
+**[search.opentofu.org/provider/meshcloud/meshstack](https://search.opentofu.org/provider/meshcloud/meshstack/latest)**.
+The same provider and docs are also on the HashiCorp registry, which renders them with a better layout:
+[registry.terraform.io/providers/meshcloud/meshstack](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs).
 
 ## Usage
 
-Declare the provider and let Terraform pull the released version from the registry:
+Declare the provider and let OpenTofu pull the released version from the registry:
 
 ```hcl
 terraform {
@@ -27,9 +29,9 @@ provider "meshstack" {
 ```
 
 Export the API key's secret as `MESHSTACK_API_SECRET`: an `apisecret` in the provider block is
-written to Terraform state.
+written to the state.
 
-See the [registry documentation](https://registry.terraform.io/providers/meshcloud/meshstack/latest/docs)
+See the [registry documentation](https://search.opentofu.org/provider/meshcloud/meshstack/latest)
 for the full list of resources, data sources, and example configurations.
 
 ## For AI agents

@@ -39,7 +39,7 @@ func (m idpAliasImmutableModifier) PlanModifyString(ctx context.Context, req pla
 	// Terraform. Refuse either way: letting the request go out only moves the failure past the apply.
 	if req.StateValue.IsNull() {
 		resp.Diagnostics.AddAttributeError(req.Path, "Error updating idp_alias", fmt.Sprintf(
-			"The identity provider alias of an Entra ID integration cannot be changed, and Terraform does "+
+			"The identity provider alias of an Entra ID integration cannot be changed, and the provider does "+
 				"not know the current one, so it cannot tell whether %q is a change. Refresh the state and "+
 				"try again.",
 			req.ConfigValue.ValueString(),

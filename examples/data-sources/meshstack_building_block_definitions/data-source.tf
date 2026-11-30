@@ -1,6 +1,6 @@
 data "meshstack_building_block_definitions" "example" {
   # Optional server-side filter: limit to one workspace.
-  # Additional filtering (e.g. by display name) is done in Terraform expressions.
+  # Additional filtering (e.g. by display name) is done in OpenTofu expressions.
   owned_by_workspace = "my-workspace"
 }
 

@@ -5,15 +5,15 @@ func tagResourceCaveats(o tagTargetInfo, tagResource string) string {
 	ownerResource := "meshstack_" + name
 	tagsResource := ownerResource + "_tags"
 	return "!> **Not recommended for general use.** Prefer managing tags inline via `" + o.inlineTags + "` on " +
-		"`" + ownerResource + "`. Only reach for this resource when the " + name + " itself is not managed by your Terraform " +
+		"`" + ownerResource + "`. Only reach for this resource when the " + name + " itself is not managed by your " +
 		"configuration (for example it was created in meshPanel or by another team) and you understand the " +
 		"trade-offs below. All of them follow from the same limitation: the meshObject API has no endpoint for individual " +
 		"tags, so every create, update and delete here reads the entire `" + o.kind + "` object and writes it back with the " +
 		"tags replaced.\n\n" +
 
-		"~> **The entire " + name + " is rewritten on every change.** The Terraform plan only shows a tag changing, but each " +
+		"~> **The entire " + name + " is rewritten on every change.** The plan only shows a tag changing, but each " +
 		"apply issues a full " + name + " update. Everything meshStack does on a " + name + " update — audit-log entries, " +
-		"notifications etc. — happens every time, and any " + name + " field changed outside Terraform between this " +
+		"notifications etc. — happens every time, and any " + name + " field changed elsewhere between this " +
 		"resource's read and its write is written back with the value it read.\n\n" +
 
 		"~> **Tags you do not manage are written back verbatim.** Preserving a " + name + "'s other tags is what lets " +
@@ -34,7 +34,7 @@ func tagResourceCaveats(o tagTargetInfo, tagResource string) string {
 		"`" + tagResource + "` resources on one " + name + " keep each other's tags without `depends_on`. Nothing " +
 		"outside that one provider instance is serialized: a concurrent write from another apply, a second provider " +
 		"configuration (alias) pointing at the same meshStack, a panel user, or any other automation can silently clobber " +
-		"this resource's tags or be clobbered by them. Manage all tags of a " + name + " from a single Terraform state " +
+		"this resource's tags or be clobbered by them. Manage all tags of a " + name + " from a single state " +
 		"and never run two applies against the same " + name + " in parallel.\n\n" +
 
 		"~> **Cannot manage tags that are mandatory at " + name + " creation.** This resource can only set a tag on a " +

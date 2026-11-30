@@ -119,8 +119,8 @@ func (r *workspaceUserGroupResource) Schema(_ context.Context, _ resource.Schema
 					"members": schema.SetAttribute{
 						MarkdownDescription: "Usernames of the group's members. Each one must belong to an existing meshUser; " +
 							"look it up with the `meshstack_user` or `meshstack_users` data source. " +
-							"When you set this attribute, Terraform removes every member it does not list. " +
-							"When you leave it unset, Terraform leaves the members as they are.",
+							"When you set this attribute, every member it does not list is removed. " +
+							"When you leave it unset, the members stay as they are.",
 						Optional:    true,
 						ElementType: types.StringType,
 					},
@@ -134,7 +134,7 @@ func (r *workspaceUserGroupResource) Schema(_ context.Context, _ resource.Schema
 				Attributes: map[string]schema.Attribute{
 					"source_system": schema.StringAttribute{
 						MarkdownDescription: "System that manages the group, such as `SCIM` for a group your identity provider " +
-							"synchronizes. Null for a group created with Terraform.",
+							"synchronizes. Null for a group created with this provider.",
 						Computed: true,
 					},
 					"disabled_usernames": schema.SetAttribute{

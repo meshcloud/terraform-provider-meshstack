@@ -52,7 +52,7 @@ func (r *tagsResource[I]) Schema(_ context.Context, _ resource.SchemaRequest, re
 			r.caveats("tag")+"\n\n"+
 			"~> **Note:** This resource is authoritative on write: every apply replaces **all** tags on the target "+
 			name+" with the ones configured here, and destroying it removes them all. It is not authoritative on "+
-			"read — refresh only tracks the keys you configure, so a tag added under another key outside Terraform is "+
+			"read — refresh only tracks the keys you configure, so a tag added under another key elsewhere is "+
 			"not reported as drift, and is removed by the next apply that writes this resource. This is deliberate: "+
 			info.injectedDefaultOn+" carries the defaults meshStack injects for restricted tag definitions, and adopting "+
 			"those would produce a plan that never converges. Note also that a tag declared with an empty value list is "+

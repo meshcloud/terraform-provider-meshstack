@@ -16,7 +16,7 @@ Manages a meshBuildingBlockDefinition in meshStack. Building Block Definitions d
 ## Example Usage
 
 ```terraform
-# This example uses the Terraform implementation and defines all optional attributes
+# This example uses the OpenTofu implementation and defines all optional attributes
 resource "meshstack_building_block_definition" "example_01_terraform" {
   metadata = {
     owned_by_workspace = data.meshstack_workspace.example.metadata.name
@@ -41,14 +41,14 @@ resource "meshstack_building_block_definition" "example_01_terraform" {
     notification_subscribers  = ["user:some-username", "email:ops@example.com"]                                                    # Optional, note user: and email: prefix
 
     # Optional: the run triggers that need an approval before meshStack applies the run. Defaults to no approval.
-    # Only the Terraform implementation supports approvals.
+    # Only the OpenTofu implementation supports approvals.
     approval_policies = {
       version_upgrade = true
       manual_triggers = true
     }
 
     # Optional: schedule for drift detection or drift reconciliation. Defaults to mode = "DISABLED".
-    # DRIFT_DETECTION reports drift with a dry run and needs the Terraform implementation. DRIFT_RECONCILIATION
+    # DRIFT_DETECTION reports drift with a dry run and needs the OpenTofu implementation. DRIFT_RECONCILIATION
     # fixes drift with a real run and needs it too unless automatic_approval is true. Manual building blocks take no schedule.
     schedule = {
       mode      = "DRIFT_DETECTION"
@@ -413,7 +413,7 @@ Required:
 
 Optional:
 
-- `tags` (Map of List of String) Tags of `meshBuildingBlockDefinition`. Only the tags you declare here are managed by Terraform; restricted-tag defaults meshStack injects are not tracked and never show as drift.
+- `tags` (Map of List of String) Tags of `meshBuildingBlockDefinition`. Only the tags you declare here are managed; restricted-tag defaults meshStack injects are not tracked and never show as drift.
 
 Read-Only:
 
@@ -431,7 +431,7 @@ Required:
 Optional:
 
 - `approval_policies` (Attributes) Which run triggers require an operator's approval before the run is applied. An approver reviews the planned changes of a dry run, so enabling any approval gate requires the `terraform` implementation. Every other implementation has no dry run, and such a configuration is rejected at plan time. Defaults to no approval gate at all. (see [below for nested schema](#nestedatt--spec--approval_policies))
-- `display_name_template` (String) Mustache-like template that names every new building block of this definition after the values it was ordered with, for example `Project {{projectName}}`. A placeholder must name an input of the definition and nothing else; if any placeholder cannot be resolved, the building block is named after the unrendered template instead. Without this attribute, a new building block is named after `display_name`. Needs a meshStack that serves the field: an older one leaves it out of its response, so an apply that sets it fails Terraform's consistency check. At most 255 characters.
+- `display_name_template` (String) Mustache-like template that names every new building block of this definition after the values it was ordered with, for example `Project {{projectName}}`. A placeholder must name an input of the definition and nothing else; if any placeholder cannot be resolved, the building block is named after the unrendered template instead. Without this attribute, a new building block is named after `display_name`. Needs a meshStack that serves the field: an older one leaves it out of its response, so an apply that sets it fails OpenTofu's consistency check. At most 255 characters.
 - `documentation_url` (String) URL pointing to documentation for the building block definition. At most 255 characters.
 - `notification_subscribers` (Set of String) Set of subscribers to notify about events related to this building block. Prefix usernames with `user:` and emails with `email:`.
 - `readme` (String) Detailed readme/documentation in markdown format.
@@ -508,7 +508,7 @@ Optional:
 - `github_workflows` (Attributes) GitHub Workflows implementation configuration. (see [below for nested schema](#nestedatt--version_spec--implementation--github_workflows))
 - `gitlab_pipeline` (Attributes) GitLab Pipeline implementation configuration. (see [below for nested schema](#nestedatt--version_spec--implementation--gitlab_pipeline))
 - `manual` (Attributes) Manual implementation (no automation). (see [below for nested schema](#nestedatt--version_spec--implementation--manual))
-- `terraform` (Attributes) Terraform implementation configuration. (see [below for nested schema](#nestedatt--version_spec--implementation--terraform))
+- `terraform` (Attributes) OpenTofu implementation configuration. (see [below for nested schema](#nestedatt--version_spec--implementation--terraform))
 
 <a id="nestedatt--version_spec--implementation--azure_devops_pipeline"></a>
 ### Nested Schema for `version_spec.implementation.azure_devops_pipeline`
@@ -593,7 +593,7 @@ Optional:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) GitLab pipeline trigger token.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) GitLab pipeline trigger token.
 
 Optional:
 
@@ -614,15 +614,15 @@ Read-Only:
 
 Required:
 
-- `repository_url` (String) Git repository URL containing the Terraform code.
+- `repository_url` (String) Git repository URL containing the OpenTofu code.
 - `terraform_version` (String) OpenTofu version such as `1.9.0`, or a version constraint such as `~> 1.12`. The runner uses its own OpenTofu version when that satisfies the constraint, and otherwise downloads the newest OpenTofu release that does. A runner that predates constraint support accepts an exact version only.
 
 Optional:
 
-- `async` (Boolean) Asynchronous Terraform is an advanced option for custom runners and workarounds. Prefer synchronous runs. For an asynchronous pipeline, use a GitHub workflow, Azure DevOps pipeline or GitLab pipeline implementation.
+- `async` (Boolean) Asynchronous OpenTofu is an advanced option for custom runners and workarounds. Prefer synchronous runs. For an asynchronous pipeline, use a GitHub workflow, Azure DevOps pipeline or GitLab pipeline implementation.
 - `pre_run_script` (String) Shell script executed after `tofu init` and before `tofu apply`/`tofu destroy` in the runner container.
 - `ref_name` (String) Git reference (branch, tag, or commit) to use.
-- `repository_path` (String) Path within the repository to the Terraform module.
+- `repository_path` (String) Path within the repository to the OpenTofu module.
 - `ssh_known_host` (Attributes) SSH known host configuration. (see [below for nested schema](#nestedatt--version_spec--implementation--terraform--ssh_known_host))
 - `ssh_private_key` (Attributes) SSH private key for accessing private repositories. (see [below for nested schema](#nestedatt--version_spec--implementation--terraform--ssh_private_key))
 - `use_mesh_http_backend_fallback` (Boolean) Whether to use meshStack's HTTP backend as fallback. Defaults to `true` as using a persisted state is recommended.
@@ -642,7 +642,7 @@ Required:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) SSH private key for accessing private repositories.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) SSH private key for accessing private repositories.
 
 Optional:
 
@@ -675,14 +675,14 @@ Required:
 
 Optional:
 
-- `argument` (String) Argument value for the input, depending on the assignment type. **Required** if `assignment_type` is `STATIC`, `BUILDING_BLOCK_OUTPUT`, `TAG`. **Must not be provided** for other assignment types.<br>For assignment type `BUILDING_BLOCK_OUTPUT`, the value must have the format `jsonencode("<BuildingBlockDefinitionUuid>.<outputName>")`.<br>For assignment type `TAG`, the value names the tag to read and must have the format `jsonencode("<target>.<tagKey>")`, for example `jsonencode("WORKSPACE.costCenter")`. The target is one of `WORKSPACE`, `PROJECT`, `PAYMENT_METHOD`, `LANDING_ZONE`; a `WORKSPACE_LEVEL` building block can only read `WORKSPACE` tags. The tag must already exist in your tag schema; prefer referencing a `meshstack_tag_definition` resource's `spec.key` over a literal key. meshStack resolves the tag value per building block and passes it to the run as a JSON array of strings, or `null` when the tag holds no value.<br>The value must be passed through `jsonencode()` to support dynamic typing as defined by the `type` attribute.<br>For type `CODE`, the value must be an `jsonencode`'d string, e.g. `jsonencode("some code")` and the interpretation of the `"some code"` string is implementation-specific.<br>For the `terraform` implementation, the `CODE` input value should be `jsonencode`'d again, as any JSON is a valid HCL expression, which is properly passed to a variable input by the TF runner.<br>For example, if the variable input specifies `type = map(string)`, then a type-matching value input is `jsonencode(jsonencode({some-key: "some-value"}))`.
+- `argument` (String) Argument value for the input, depending on the assignment type. **Required** if `assignment_type` is `STATIC`, `BUILDING_BLOCK_OUTPUT`, `TAG`. **Must not be provided** for other assignment types.<br>For assignment type `BUILDING_BLOCK_OUTPUT`, the value must have the format `jsonencode("<BuildingBlockDefinitionUuid>.<outputName>")`.<br>For assignment type `TAG`, the value names the tag to read and must have the format `jsonencode("<target>.<tagKey>")`, for example `jsonencode("WORKSPACE.costCenter")`. The target is one of `WORKSPACE`, `PROJECT`, `PAYMENT_METHOD`, `LANDING_ZONE`; a `WORKSPACE_LEVEL` building block can only read `WORKSPACE` tags. The tag must already exist in your tag schema; prefer referencing a `meshstack_tag_definition` resource's `spec.key` over a literal key. meshStack resolves the tag value per building block and passes it to the run as a JSON array of strings, or `null` when the tag holds no value.<br>The value must be passed through `jsonencode()` to support dynamic typing as defined by the `type` attribute.<br>For type `CODE`, the value must be an `jsonencode`'d string, e.g. `jsonencode("some code")` and the interpretation of the `"some code"` string is implementation-specific.<br>For the `terraform` implementation, the `CODE` input value should be `jsonencode`'d again, as any JSON is a valid HCL expression, which is properly passed to a variable input by the runner.<br>For example, if the variable input specifies `type = map(string)`, then a type-matching value input is `jsonencode(jsonencode({some-key: "some-value"}))`.
 - `condition` (String) [CEL](https://cel.dev) expression deciding whether this input applies, for example `input.cloud_provider == "aws"`. Other inputs of the same version are read with an `input.` prefix. While the condition does not hold, meshPanel hides the input and meshStack sends no value for it, so your implementation falls back to the default declared in its own code, exactly as for `is_optional`.<br>**Only supported** for `assignment_type` `USER_INPUT`, `PLATFORM_OPERATOR_MANUAL_INPUT`, and **not** for the `manual` implementation. The condition of a `USER_INPUT` may read other `USER_INPUT` inputs. The condition of a `PLATFORM_OPERATOR_MANUAL_INPUT` may read both, because the operator fills theirs in once the user's answers are already there. Both may read a `LANDING_ZONE_IDENTIFIER` input, because the tenant brings its landing zone along; this needs meshStack 2026.47.0 or later. A referenced input must not be sensitive or of type `LIST`, and its key must contain no `-`. Conditions must not read each other in a cycle. Only a subset of CEL is accepted (comparisons, `&&`/`||`/`!`, `in`, `startsWith`/`endsWith`/`contains`/`size`, whole-number arithmetic); see the meshStack documentation on conditional inputs. At most 512 characters. Requires meshStack 2026.37.0 or later.
 - `default_value` (String) Default value for the input. **Can only be provided** if `assignment_type` is `USER_INPUT`, `PLATFORM_OPERATOR_MANUAL_INPUT`. Must be passed through `jsonencode()` to match the `type` attribute.
 - `description` (String) Description explaining the purpose and usage of the input. At most 255 characters.
 - `display_order` (Number) Numeric value controlling in which order the inputs are displayed in the UI. Cannot be changed on a released version. When omitted, uses the existing value from state, if any. Otherwise the backend assigns one (`0` for a newly declared input).
 - `is_environment` (Boolean) Whether this input is exposed as an environment variable (when `true`) or as a regular variable (when `false`).
-- `is_optional` (Boolean) Whether the input may be left unset when a building block is filled in. meshStack then sends no value and your implementation falls back to the default declared in its own code, e.g. the Terraform variable's `default` or the GitHub workflow input's `default`. For `TAG` it means the tag may hold no value, so the building block runs without it instead of waiting for the tag to be set. **Only supported** for `assignment_type` `USER_INPUT`, `PLATFORM_OPERATOR_MANUAL_INPUT`, `TAG`, and **not** for type `BOOLEAN` or for the `manual` implementation. **Mutually exclusive** with `default_value` and `sensitive.default_value`, which would defeat the purpose. Requires meshStack 2026.36.0 or later, and 2026.38.0 or later for `TAG`.
-- `json_schema` (String) The form this input is filled in through, as a `jsonencode`'d JSON Schema. **Required** when `type` is `JSON`, and **must not be provided** for any other type.<br>meshPanel renders the form from it, so a consumer fills in its fields rather than a single value. What the form produces reaches the building block as JSON text, exactly like a `CODE` input, so a Terraform module needs nothing beyond a matching variable type. meshStack checks every value against the schema when it is set, through meshPanel and the API alike, and rejects one the schema does not allow.
+- `is_optional` (Boolean) Whether the input may be left unset when a building block is filled in. meshStack then sends no value and your implementation falls back to the default declared in its own code, e.g. the OpenTofu variable's `default` or the GitHub workflow input's `default`. For `TAG` it means the tag may hold no value, so the building block runs without it instead of waiting for the tag to be set. **Only supported** for `assignment_type` `USER_INPUT`, `PLATFORM_OPERATOR_MANUAL_INPUT`, `TAG`, and **not** for type `BOOLEAN` or for the `manual` implementation. **Mutually exclusive** with `default_value` and `sensitive.default_value`, which would defeat the purpose. Requires meshStack 2026.36.0 or later, and 2026.38.0 or later for `TAG`.
+- `json_schema` (String) The form this input is filled in through, as a `jsonencode`'d JSON Schema. **Required** when `type` is `JSON`, and **must not be provided** for any other type.<br>meshPanel renders the form from it, so a consumer fills in its fields rather than a single value. What the form produces reaches the building block as JSON text, exactly like a `CODE` input, so an OpenTofu module needs nothing beyond a matching variable type. meshStack checks every value against the schema when it is set, through meshPanel and the API alike, and rejects one the schema does not allow.
 - `selectable_values` (Set of String) Set of allowed values for the input. **Required** to be non-empty when `type` is `SINGLE_SELECT` or `MULTI_SELECT`.
 - `sensitive` (Attributes) Configuration for sensitive input values. **Mutually exclusive** with the non-sensitive `argument` and `default_value` attributes. When an input is marked as sensitive, use the nested `sensitive.argument` or `sensitive.default_value` instead of the top-level attributes. You can provide an empty attribute `sensitive = {}` to mark this input as sensitive without providing values. Sensitive inputs are **only supported** for `assignment_type` of `USER_INPUT`, `PLATFORM_OPERATOR_MANUAL_INPUT`, `STATIC`. (see [below for nested schema](#nestedatt--version_spec--inputs--sensitive))
 - `updateable_by_consumer` (Boolean) Whether the input value can be updated by consumers without admin or platform operator permissions.<br>Note for `PAYMENT_METHOD` input: Only an admin can change the Payment Method after ordering the building block if this flag is `false`. Existing BBDs must use `true` here when adding a `PAYMENT_METHOD` input in later versions.
@@ -702,7 +702,7 @@ Optional:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Sensitive variant of the `argument` attribute. Contains encrypted secret data.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Sensitive variant of the `argument` attribute. Contains encrypted secret data.
 
 Optional:
 
@@ -718,7 +718,7 @@ Read-Only:
 
 Required:
 
-- `secret_value` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Sensitive variant of the `default_value` attribute. Contains encrypted secret data.
+- `secret_value` (String, Sensitive, [Write-only](https://opentofu.org/docs/language/ephemerality/write-only-attributes/)) Sensitive variant of the `default_value` attribute. Contains encrypted secret data.
 
 Optional:
 
@@ -916,7 +916,7 @@ Read-Only:
 
 ## Import
 
-Use the [`import` block](https://developer.hashicorp.com/terraform/language/import) with an appropriate `id` attribute, for example:
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
 
 ```terraform
 import {
@@ -929,28 +929,26 @@ To generate the full resource configuration from the existing remote state, add 
 
 ```shell
 tofu plan -generate-config-out=generated_resources.tf
-# Terraform equivalent:
-terraform plan -generate-config-out=generated_resources.tf
 ```
 
-Copy the generated configuration into your root module to start managing the resource with OpenTofu or Terraform.
-Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` / `terraform plan` afterwards to verify 
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
 that the configuration fully matches the imported state and that no unintended changes are pending.
-If the plan only shows the import of the resource (no other changes), you can run `tofu apply` / `terraform apply` to complete the import. From that point on,
-the resource is fully managed via OpenTofu or Terraform.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.
 
 ### Handling Write-Only Attributes (Secrets)
 
-This resource uses write-only attributes for secret values (`secret_value`). Because OpenTofu and Terraform cannot
+This resource uses write-only attributes for secret values (`secret_value`). Because OpenTofu cannot
 read write-only values back from the provider, the generated configuration will contain `secret_value = null` placeholders
-that must be replaced before `tofu plan` / `terraform plan` can succeed.
+that must be replaced before `tofu plan` can succeed.
 
 You must replace each `secret_value = null` with an actual value and decide how to manage `secret_version`
-before running `tofu plan` / `terraform plan`. See the schema documentation above for details on `secret_value`,
+before running `tofu plan`. See the schema documentation above for details on `secret_value`,
 `secret_version`, and `secret_hash`.
 
-For a value kept in config or state rather than supplied via an [`ephemeral`](https://developer.hashicorp.com/terraform/language/resources/ephemeral)
-resource, the [`provider::meshstack::non_ephemeral_secret`](../functions/non_ephemeral_secret.md) function fills in both
+For a value kept in config or state, which an [`ephemeral`](https://opentofu.org/docs/language/ephemerality/ephemeral-resources/)
+resource would keep out of both, the [`provider::meshstack::non_ephemeral_secret`](../functions/non_ephemeral_secret.md) function fills in both
 `secret_value` and a matching `secret_version` in one call, so the secret is sent again whenever the value changes.
 Prefer an `ephemeral` resource where practical, or keyless authentication such as workload identity federation.
 

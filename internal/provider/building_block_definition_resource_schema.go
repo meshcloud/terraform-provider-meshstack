@@ -160,7 +160,7 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 						"meshStack resolves the tag value per building block and passes it to the run as a JSON array of strings, or `null` when the tag holds no value.<br>" +
 						"The value must be passed through `jsonencode()` to support dynamic typing as defined by the `type` attribute.<br>" +
 						"For type " + client.MeshBuildingBlockIOTypeCode.Markdown() + ", the value must be an `jsonencode`'d string, e.g. `jsonencode(\"some code\")` and the interpretation of the `\"some code\"` string is implementation-specific.<br>" +
-						"For the `terraform` implementation, the " + client.MeshBuildingBlockIOTypeCode.Markdown() + " input value should be `jsonencode`'d again, as any JSON is a valid HCL expression, which is properly passed to a variable input by the TF runner.<br>" +
+						"For the `terraform` implementation, the " + client.MeshBuildingBlockIOTypeCode.Markdown() + " input value should be `jsonencode`'d again, as any JSON is a valid HCL expression, which is properly passed to a variable input by the runner.<br>" +
 						"For example, if the variable input specifies `type = map(string)`, then a type-matching value input is `jsonencode(jsonencode({some-key: \"some-value\"}))`.",
 					Optional: true,
 				},
@@ -213,7 +213,7 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 				"is_optional": schema.BoolAttribute{
 					MarkdownDescription: "Whether the input may be left unset when a building block is filled in. " +
 						"meshStack then sends no value and your implementation falls back to the default declared in its own code, " +
-						"e.g. the Terraform variable's `default` or the GitHub workflow input's `default`. " +
+						"e.g. the OpenTofu variable's `default` or the GitHub workflow input's `default`. " +
 						"For " + client.MeshBuildingBlockInputAssignmentTypeTag.Markdown() + " it means the tag may hold no value, " +
 						"so the building block runs without it instead of waiting for the tag to be set. " +
 						"**Only supported** for `assignment_type` " + optionalInputAssignmentTypes.Markdown() +
@@ -256,7 +256,7 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 						"and **must not be provided** for any other type.<br>" +
 						"meshPanel renders the form from it, so a consumer fills in its fields rather than a single value. " +
 						"What the form produces reaches the building block as JSON text, exactly like a " +
-						client.MeshBuildingBlockIOTypeCode.Markdown() + " input, so a Terraform module needs nothing beyond a matching variable type. " +
+						client.MeshBuildingBlockIOTypeCode.Markdown() + " input, so an OpenTofu module needs nothing beyond a matching variable type. " +
 						"meshStack checks every value against the schema when it is set, through meshPanel and the API alike, " +
 						"and rejects one the schema does not allow.",
 					Optional: true,
@@ -484,7 +484,7 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 							"input of the definition and nothing else; if any placeholder cannot be resolved, the building block " +
 							"is named after the unrendered template instead. Without this attribute, a new building block is " +
 							"named after `display_name`. Needs a meshStack that serves the field: an older one leaves it out of " +
-							"its response, so an apply that sets it fails Terraform's consistency check. " +
+							"its response, so an apply that sets it fails OpenTofu's consistency check. " +
 							maxLengthNote(maxLengthText),
 						Optional: true,
 						Validators: []validator.String{
@@ -719,7 +719,7 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 								Attributes:          map[string]schema.Attribute{},
 							},
 							"terraform": schema.SingleNestedAttribute{
-								MarkdownDescription: "Terraform implementation configuration.",
+								MarkdownDescription: "OpenTofu implementation configuration.",
 								Optional:            true,
 								Attributes: map[string]schema.Attribute{
 									"terraform_version": schema.StringAttribute{
@@ -729,11 +729,11 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 										Required: true,
 									},
 									"repository_url": schema.StringAttribute{
-										MarkdownDescription: "Git repository URL containing the Terraform code.",
+										MarkdownDescription: "Git repository URL containing the OpenTofu code.",
 										Required:            true,
 									},
 									"async": schema.BoolAttribute{
-										MarkdownDescription: "Asynchronous Terraform is an advanced option for custom runners and workarounds. " +
+										MarkdownDescription: "Asynchronous OpenTofu is an advanced option for custom runners and workarounds. " +
 											"Prefer synchronous runs. For an asynchronous pipeline, use a GitHub workflow, Azure DevOps pipeline " +
 											"or GitLab pipeline implementation.",
 										Optional: true,
@@ -741,7 +741,7 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 										Default:  booldefault.StaticBool(false),
 									},
 									"repository_path": schema.StringAttribute{
-										MarkdownDescription: "Path within the repository to the Terraform module.",
+										MarkdownDescription: "Path within the repository to the OpenTofu module.",
 										Optional:            true,
 									},
 									"ref_name": schema.StringAttribute{

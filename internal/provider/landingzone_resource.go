@@ -451,7 +451,7 @@ func openShiftPlatformConfigSchema() schema.Attribute {
 
 func customPlatformConfigSchema() schema.Attribute {
 	return schema.SingleNestedAttribute{
-		MarkdownDescription: "Custom platform properties. Custom platforms do not require any platform-specific configuration properties, so this is intentionally an empty object (`{}`). Simply set `custom = {}` in your Terraform configuration.",
+		MarkdownDescription: "Custom platform properties. Custom platforms do not require any platform-specific configuration properties, so this is intentionally an empty object (`{}`). Simply set `custom = {}`.",
 		Optional:            true,
 		Attributes:          map[string]schema.Attribute{},
 	}

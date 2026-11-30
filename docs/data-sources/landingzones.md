@@ -112,7 +112,7 @@ Optional:
 - `aws` (Attributes) AWS platform properties. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--aws))
 - `azure` (Attributes) Azure platform properties. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--azure))
 - `azurerg` (Attributes) Azure Resource Group platform properties. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--azurerg))
-- `custom` (Attributes) Custom platform properties. Custom platforms do not require any platform-specific configuration properties, so this is intentionally an empty object (`{}`). Simply set `custom = {}` in your Terraform configuration. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--custom))
+- `custom` (Attributes) Custom platform properties. Custom platforms do not require any platform-specific configuration properties, so this is intentionally an empty object (`{}`). Simply set `custom = {}`. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--custom))
 - `gcp` (Attributes) GCP platform properties. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--gcp))
 - `kubernetes` (Attributes) Kubernetes platform properties. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--kubernetes))
 - `openshift` (Attributes) OpenShift platform properties. (see [below for nested schema](#nestedatt--landing_zones--spec--platform_properties--openshift))

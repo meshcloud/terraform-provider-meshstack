@@ -339,8 +339,8 @@ func (model *buildingBlockDefinition) SetFromVersionClientDtos(diags *diag.Diagn
 			// It would only make sense to have some auto_approve flag next to draft,
 			// provided the API token has sufficient permissions to approve it.
 			diags.AddWarning("Building Block Definition release needs admin approval", fmt.Sprintf(
-				"The latest version of the Building Block Definition %s needs admin approval before its state can change to %s as desired by your current Terraform configuration draft=false. "+
-					"Approve the release in the Admin panel and re-run Terraform, which makes this warning disappear.", bbdUuid, client.MeshBuildingBlockDefinitionVersionStateReleased))
+				"The latest version of the Building Block Definition %s needs admin approval before its state can change to %s as desired by your current configuration draft=false. "+
+					"Approve the release in the Admin panel and re-run OpenTofu, which makes this warning disappear.", bbdUuid, client.MeshBuildingBlockDefinitionVersionStateReleased))
 		}
 	} else {
 		model.VersionSpec.Draft = *model.VersionSpec.State == client.MeshBuildingBlockDefinitionVersionStateDraft.Unwrap()

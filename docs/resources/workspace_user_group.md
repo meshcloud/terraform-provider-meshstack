@@ -66,8 +66,8 @@ Required:
 Optional:
 
 - `egid` (String) Identifier of the group in the system it comes from, such as the group's ID in your identity provider. meshStack keeps it unique across all workspace user groups.
-- `members` (Set of String) Usernames of the group's members. Each one must belong to an existing meshUser; look it up with the `meshstack_user` or `meshstack_users` data source. When you set this attribute, Terraform removes every member it does not list. When you leave it unset, Terraform leaves the members as they are.
-- `tags` (Map of List of String) Tags of `meshWorkspaceUserGroup`. Only the tags you declare here are managed by Terraform.
+- `members` (Set of String) Usernames of the group's members. Each one must belong to an existing meshUser; look it up with the `meshstack_user` or `meshstack_users` data source. When you set this attribute, every member it does not list is removed. When you leave it unset, the members stay as they are.
+- `tags` (Map of List of String) Tags of `meshWorkspaceUserGroup`. Only the tags you declare here are managed.
 
 
 <a id="nestedatt--ref"></a>
@@ -86,11 +86,11 @@ Read-Only:
 Read-Only:
 
 - `disabled_usernames` (Set of String) Members whose user is disabled, for example by SCIM. A disabled user stays a member and regains access when the user is enabled again.
-- `source_system` (String) System that manages the group, such as `SCIM` for a group your identity provider synchronizes. Null for a group created with Terraform.
+- `source_system` (String) System that manages the group, such as `SCIM` for a group your identity provider synchronizes. Null for a group created with this provider.
 
 ## Import
 
-Use the [`import` block](https://developer.hashicorp.com/terraform/language/import) with an appropriate `id` attribute, for example:
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
 
 ```terraform
 import {
@@ -104,12 +104,10 @@ To generate the full resource configuration from the existing remote state, add 
 
 ```shell
 tofu plan -generate-config-out=generated_resources.tf
-# Terraform equivalent:
-terraform plan -generate-config-out=generated_resources.tf
 ```
 
-Copy the generated configuration into your root module to start managing the resource with OpenTofu or Terraform.
-Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` / `terraform plan` afterwards to verify 
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
 that the configuration fully matches the imported state and that no unintended changes are pending.
-If the plan only shows the import of the resource (no other changes), you can run `tofu apply` / `terraform apply` to complete the import. From that point on,
-the resource is fully managed via OpenTofu or Terraform.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.
