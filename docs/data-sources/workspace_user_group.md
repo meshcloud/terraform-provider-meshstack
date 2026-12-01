@@ -3,13 +3,16 @@
 page_title: "meshstack_workspace_user_group Data Source - terraform-provider-meshstack"
 subcategory: ""
 description: |-
-  Read the one workspace user group that matches what you set in metadata and spec. Set metadata.name together with metadata.owned_by_workspace, or look the group up by spec.egid or spec.display_name. It fails unless exactly one group matches. For a global group, set metadata.owned_by_workspace to meshcloud-global-partner.
+  Read the one workspace user group that matches what you set in metadata and spec. Set metadata.name together with metadata.owned_by_workspace, or look the group up by spec.egid or spec.display_name. It fails unless exactly one group matches.
+  meshStack keeps every global group, which your identity provider synchronizes through SCIM, in a built-in workspace with the fixed identifier meshcloud-global-partner. This identifier is the same in every meshStack. metadata.owned_by_workspace shows it for a global group, also when the group has roles in your admin workspace.
   spec.egid finds a group that your identity provider created through SCIM, whose metadata.name meshStack generates. Pass metadata.name on as subject.name of a meshstack_workspace_group_binding or meshstack_project_group_binding.
 ---
 
 # meshstack_workspace_user_group (Data Source)
 
-Read the one workspace user group that matches what you set in `metadata` and `spec`. Set `metadata.name` together with `metadata.owned_by_workspace`, or look the group up by `spec.egid` or `spec.display_name`. It fails unless exactly one group matches. For a global group, set `metadata.owned_by_workspace` to `meshcloud-global-partner`.
+Read the one workspace user group that matches what you set in `metadata` and `spec`. Set `metadata.name` together with `metadata.owned_by_workspace`, or look the group up by `spec.egid` or `spec.display_name`. It fails unless exactly one group matches.
+
+meshStack keeps every global group, which your identity provider synchronizes through SCIM, in a built-in workspace with the fixed identifier `meshcloud-global-partner`. This identifier is the same in every meshStack. `metadata.owned_by_workspace` shows it for a global group, also when the group has roles in your admin workspace.
 
 `spec.egid` finds a group that your identity provider created through SCIM, whose `metadata.name` meshStack generates. Pass `metadata.name` on as `subject.name` of a `meshstack_workspace_group_binding` or `meshstack_project_group_binding`.
 
