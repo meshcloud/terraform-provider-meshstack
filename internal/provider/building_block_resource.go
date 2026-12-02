@@ -672,15 +672,15 @@ func (r *buildingBlockResource) addRunFailureDiagnostics(
 	if bb == nil || bb.Status == nil || bb.Status.LatestRunUuid == nil || runStartFailureOf(bb) != "" {
 		return
 	}
-	logs, err := r.runLogs(ctx, *bb.Status.LatestRunUuid)
+	runUuid := *bb.Status.LatestRunUuid
+	logs, err := r.runLogs(ctx, runUuid)
 	if err != nil {
-		// Fetching run logs can legitimately fail: the building block definition may have run
-		// transparency disabled, or the caller's permissions may not allow reading them. Surface it
-		// as a warning so the run failure reported above still stands on its own.
+		// Reading the run fails when run transparency is off or the API key lacks BUILDINGBLOCKRUN_LIST.
+		// The run failure reported above stands on its own, so this stays a warning.
 		diags.AddWarning(
 			"Could not fetch run logs",
-			"The logs of the latest run could not be read, for example because run transparency is off or the API key "+
-				"may not read run logs: "+err.Error(),
+			fmt.Sprintf("The logs of run %s could not be read, for example because run transparency is off or the API key "+
+				"may not read runs: %s", runUuid, err.Error()),
 		)
 		return
 	}
