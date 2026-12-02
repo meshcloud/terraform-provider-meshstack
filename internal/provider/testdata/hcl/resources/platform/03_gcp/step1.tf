@@ -53,6 +53,7 @@ resource "meshstack_platform" "example_gcp" {
           user_lookup_strategy                 = "email"
           allow_hierarchical_folder_assignment = true
           skip_user_group_permission_cleanup   = true
+          skip_group_replication               = true
 
           gcp_role_mappings = [
             {

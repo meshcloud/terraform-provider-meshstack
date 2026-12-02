@@ -22,6 +22,7 @@ func TestAccPlatformResource(t *testing.T) {
 		suffix := acctest.RandString(8)
 		vars := hclStepVars{"suffix": suffix}
 		resourceAddress := platformAddress("01_azure")
+		azureReplicationPath := tfjsonpath.New("spec").AtMapKey("config").AtMapKey("azure").AtMapKey("replication")
 		var resourceUuid string
 		ApplyAndTest(t, resource.TestCase{
 			Steps: []resource.TestStep{
@@ -39,6 +40,7 @@ func TestAccPlatformResource(t *testing.T) {
 							statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("identifier"), knownvalue.StringExact("test-platform-"+suffix+".meshcloud-azure-dev")),
 							statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("access_information"), knownvalue.StringExact("Login via [Azure Portal](https://portal.azure.com) using your corporate credentials.")),
 							statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("availability").AtMapKey("hidden_in_marketplace"), knownvalue.Bool(false)),
+							statecheck.ExpectKnownValue(resourceAddress, azureReplicationPath.AtMapKey("skip_group_replication"), knownvalue.Bool(false)),
 						},
 						checkPlatformConfigState(resourceAddress, "01_azure", suffix)...,
 					),
@@ -53,12 +55,14 @@ func TestAccPlatformResource(t *testing.T) {
 					ConfigStateChecks: []statecheck.StateCheck{
 						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("display_name"), knownvalue.StringExact("Example Platform Updated")),
 						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("availability").AtMapKey("hidden_in_marketplace"), knownvalue.Bool(true)),
+						statecheck.ExpectKnownValue(resourceAddress, azureReplicationPath.AtMapKey("skip_group_replication"), knownvalue.Bool(true)),
 					},
 				},
 				func() resource.TestStep {
 					step := platformExampleStep(t, "01_azure", 3, suffix)
 					step.ConfigStateChecks = []statecheck.StateCheck{
 						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("availability").AtMapKey("hidden_in_marketplace"), knownvalue.Bool(false)),
+						statecheck.ExpectKnownValue(resourceAddress, azureReplicationPath.AtMapKey("skip_group_replication"), knownvalue.Bool(false)),
 					}
 					return step
 				}(),

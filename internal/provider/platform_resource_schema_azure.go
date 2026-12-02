@@ -3,6 +3,7 @@ package provider
 import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -131,6 +132,12 @@ func azureReplicationConfigSchema() schema.Attribute {
 			"tenant_tags":                        tenantTagsAttribute(),
 			"user_lookup_strategy":               azureUserLookupStrategySchema(),
 			"skip_user_group_permission_cleanup": requiredBool("Flag to skip user group permission cleanup. For certain use cases you might want to preserve user groups and replicated permission after a tenant was deleted on the Azure platform. Checking this option preserves those permissions. Please keep in mind that the platform operator is then responsible for cleaning them up later."),
+			"skip_group_replication": schema.BoolAttribute{
+				MarkdownDescription: "Skips the replication of Entra ID groups. When `true`, meshStack does not create Entra ID groups, does not replicate group members and does not assign the role mappings on the subscription. Use this if another system, for example a building block, manages the groups and their role assignments. Groups and role assignments that meshStack created before are kept, also when the tenant is deleted. The subscription owners in `provisioning` are still assigned. Defaults to `false`.",
+				Optional:            true,
+				Computed:            true,
+				Default:             booldefault.StaticBool(false),
+			},
 			"administrative_unit_id": schema.StringAttribute{
 				MarkdownDescription: "If you enter an administrative unit ID the replicated (and potentially existing) groups will be put into this AU. This can be used to limit the permission scopes which are required for the replicator principal. If you remove the AU ID again or change it, the groups will not be removed from the old AU.",
 				Optional:            true,
