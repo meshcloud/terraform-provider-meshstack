@@ -139,6 +139,7 @@ resource "meshstack_platform" "example_azure" {
 
           user_lookup_strategy                           = "UserByMailLookupStrategy"
           skip_user_group_permission_cleanup             = true
+          skip_group_replication                         = true
           allow_hierarchical_management_group_assignment = true
         }
       }

@@ -1283,6 +1283,7 @@ Optional:
 - `azure_role_mappings` (Attributes Set) Azure role mappings for Azure role definitions. (see [below for nested schema](#nestedatt--spec--config--azure--replication--azure_role_mappings))
 - `b2b_user_invitation` (Attributes) Optional B2B user invitation configuration. When configured, instructs the replicator to create AAD B2B guest invitations for users missing in the AAD tenant managed by this meshPlatform. (see [below for nested schema](#nestedatt--spec--config--azure--replication--b2b_user_invitation))
 - `provisioning` (Attributes) To provide Azure Subscription for your organization's meshProjects, meshcloud supports using Enterprise Enrollment or allocating from a pool of pre-provisioned subscriptions. One of the subFields enterpriseEnrollment, customerAgreement or preProvisioned must be provided! (see [below for nested schema](#nestedatt--spec--config--azure--replication--provisioning))
+- `skip_group_replication` (Boolean) Skips the replication of Entra ID groups. When `true`, meshStack does not create Entra ID groups, does not replicate group members and does not assign the role mappings on the subscription. Use this if another system, for example a building block, manages the groups and their role assignments. Groups and role assignments that meshStack created before are kept, also when the tenant is deleted. The subscription owners in `provisioning` are still assigned. Defaults to `false`.
 - `tenant_tags` (Attributes) Tenant tags configuration (see [below for nested schema](#nestedatt--spec--config--azure--replication--tenant_tags))
 
 <a id="nestedatt--spec--config--azure--replication--service_principal"></a>
@@ -1716,6 +1717,7 @@ Required:
 
 Optional:
 
+- `skip_group_replication` (Boolean) Skips the replication of Google groups. When `true`, meshStack does not create Google groups, does not replicate group members and does not bind the role mappings on the project. Use this if another system, for example a building block, manages the groups and their role bindings. Groups and role bindings that meshStack created before are kept, also when the tenant is deleted. Defaults to `false`.
 - `tenant_tags` (Attributes) Tenant tags configuration (see [below for nested schema](#nestedatt--spec--config--gcp--replication--tenant_tags))
 - `used_external_id_type` (String) Used external ID type for user lookup
 

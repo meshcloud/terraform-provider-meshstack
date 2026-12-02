@@ -510,6 +510,7 @@ func azureReplicationConfigDataSourceSchema() schema.Attribute {
 			},
 			"user_lookup_strategy":                           computedString("User lookup strategy (`userPrincipalName` or `email`). Users can either be looked up in cloud platforms by email or UPN (User Principal Name). In most cases email is the matching way as it is the only identifier that is consistently used throughout all cloud platforms and meshStack."),
 			"skip_user_group_permission_cleanup":             computedBool("Flag to skip user group permission cleanup. For certain use cases you might want to preserve user groups and replicated permission after a tenant was deleted on the Azure platform. Checking this option preserves those permissions. Please keep in mind that the platform operator is then responsible for cleaning them up later."),
+			"skip_group_replication":                         computedBool("Skips the replication of Entra ID groups. When `true`, meshStack does not create Entra ID groups, does not replicate group members and does not assign the role mappings on the subscription. Use this if another system, for example a building block, manages the groups and their role assignments. Groups and role assignments that meshStack created before are kept, also when the tenant is deleted. The subscription owners in `provisioning` are still assigned."),
 			"administrative_unit_id":                         computedString("If you enter an administrative unit ID the replicated (and potentially existing) groups will be put into this AU. This can be used to limit the permission scopes which are required for the replicator principal. If you remove the AU ID again or change it, the groups will not be removed from the old AU."),
 			"allow_hierarchical_management_group_assignment": computedBool("Configuration flag to enable or disable hierarchical management group assignment in Azure. If set to true: Subscriptions can be moved to sub management groups of the management group defined in the Landing Zone. This is useful if you want to manage the subscription location with a deeper and more granular hierarchy. If set to false: Subscriptions will always be moved directly to the management group defined in the Landing Zone."),
 		},
@@ -624,6 +625,7 @@ func gcpReplicationConfigDataSourceSchema() schema.Attribute {
 				},
 			},
 			"skip_user_group_permission_cleanup": computedBool("For certain use cases you might want to preserve user groups and replicated permission after a tenant was deleted on the GCP platform. Checking this option preserves those permissions. Please keep in mind that the platform operator is then responsible for cleaning them up later."),
+			"skip_group_replication":             computedBool("Skips the replication of Google groups. When `true`, meshStack does not create Google groups, does not replicate group members and does not bind the role mappings on the project. Use this if another system, for example a building block, manages the groups and their role bindings. Groups and role bindings that meshStack created before are kept, also when the tenant is deleted."),
 		},
 	}
 }
