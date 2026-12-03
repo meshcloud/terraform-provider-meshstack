@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -54,6 +55,10 @@ func (p *MeshStackProvider) Schema(_ context.Context, _ provider.SchemaRequest, 
 
 func (p *MeshStackProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
 	slog.SetDefault(slog.New(logging.SlogHandler{MessagePrefix: "meshstack: "}))
+	if strings.Contains(p.version, "+dev.") {
+		resp.Diagnostics.AddWarning("meshStack provider snapshot build",
+			fmt.Sprintf("This is the snapshot build %s of the meshStack provider, built from the main branch.", p.version))
+	}
 	var data MeshStackProviderModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
 	providerClient := p.clientFactory(ctx, data, p.version, &resp.Diagnostics)
