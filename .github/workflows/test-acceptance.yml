@@ -75,6 +75,8 @@ jobs:
         if: env.DISPATCH == 'true'
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
+          # A pull request run follows its branch, so a newer push may replace it.
+          HEAD_SHA: ${{ github.event_name == 'push' && github.sha || '' }}
         run: |
           set -euo pipefail
           request() {
@@ -82,7 +84,8 @@ jobs:
               --repo meshcloud/meshfed-release \
               --ref "$1" \
               -f repo=terraform-provider-meshstack \
-              -f branch_name="$SATELLITE_REF"
+              -f branch_name="$SATELLITE_REF" \
+              ${HEAD_SHA:+-f head_sha="$HEAD_SHA"}
           }
           if request "$SATELLITE_REF"; then
             orchestrated_from="$SATELLITE_REF"
