@@ -52,6 +52,34 @@ global `~/.terraformrc`, see "Run a config against a dev build" in the
 (the repo-root binary via `task build`, through a scoped `TF_CLI_CONFIG_FILE`), so don't mix the two:
 this global setup points at `$GOBIN` and rebuilds with `task install`.
 
+### Run the snapshot of `main` from OpenTofu
+
+To run the provider built from `main` without building it yourself, copy the binary out of the
+[snapshot image](#docs-release-notes--ci) and point a scoped `dev_overrides` at it:
+
+```bash
+dir=$HOME/.cache/meshstack-provider-snapshot
+mkdir -p "$dir"
+docker pull ghcr.io/meshcloud/terraform-provider-meshstack:main
+container=$(docker create ghcr.io/meshcloud/terraform-provider-meshstack:main)
+docker cp "$container:/terraform-provider-meshstack" "$dir/"
+docker rm "$container"
+cat > "$dir/tofu.rc" <<EOF
+provider_installation {
+  dev_overrides {
+    "meshcloud/meshstack"                       = "$dir"
+    "registry.terraform.io/meshcloud/meshstack" = "$dir"
+  }
+  direct {}
+}
+EOF
+export TF_CLI_CONFIG_FILE=$dir/tofu.rc
+```
+
+Every `tofu` call in this shell then runs the snapshot, and every plan and apply shows its version in
+a warning. If you run `tofu init`, it still resolves the `meshcloud/meshstack` version constraint of
+the config against the registry, so a constraint that no release satisfies fails.
+
 ## Backends & authentication
 
 The provider authenticates with a meshStack **API key** (`MESHSTACK_API_KEY` = key UUID,
