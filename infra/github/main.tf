@@ -1,6 +1,6 @@
 # This module puts the repository's GitHub configuration under version control. It is deployed by
-# hand, like the equivalent modules in meshstack-hub and meshfed-release, and it covers only the
-# default-branch ruleset so far.
+# hand, like the equivalent modules in meshstack-hub and meshfed-release, and it covers the
+# default-branch rulesets and the Actions event policy.
 locals {
   github_repository_name = "terraform-provider-meshstack"
 
@@ -110,4 +110,23 @@ resource "github_repository_ruleset" "linear_default_branch" {
     non_fast_forward        = true
     required_linear_history = true
   }
+}
+
+resource "restapi_object" "acceptance_test_events" {
+  path                    = "/repos/meshcloud/${local.github_repository_name}/actions/policies"
+  ignore_server_additions = true
+  data = jsonencode({
+    name        = "Acceptance test dispatch"
+    enforcement = "active"
+    conditions = {
+      workflow_path = {
+        include = [".github/workflows/test-acceptance.yml"]
+        exclude = []
+      }
+    }
+    rules = [{
+      type       = "restrict_action_events"
+      parameters = { allowed_events = ["pull_request_target", "push"] }
+    }]
+  })
 }
