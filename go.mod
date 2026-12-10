@@ -20,7 +20,7 @@ require (
 	github.com/hashicorp/terraform-plugin-log v0.11.0
 	github.com/hashicorp/terraform-plugin-sdk/v2 v2.41.1
 	github.com/hashicorp/terraform-plugin-testing v1.16.0
-	github.com/meshcloud/meshstack-cli v0.13.1-0.20261215090001-c339527a8591
+	github.com/meshcloud/meshstack-cli v0.13.1-0.20261216103106-5301d340d768
 	github.com/stretchr/testify v1.12.1
 )
 
