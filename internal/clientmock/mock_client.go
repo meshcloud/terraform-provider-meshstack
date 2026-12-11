@@ -25,6 +25,7 @@ type Client struct {
 	Integration                    MeshIntegrationClient
 	LandingZone                    MeshLandingZoneClient
 	Location                       MeshLocationClient
+	Mailbox                        MeshMailboxClient
 	MeshInfo                       MeshInfoClient
 	PaymentMethod                  MeshPaymentMethodClient
 	Platform                       MeshPlatformClient
@@ -54,6 +55,7 @@ func (c *Client) AsClient() client.Client {
 		Integration:                    c.Integration,
 		LandingZone:                    c.LandingZone,
 		Location:                       c.Location,
+		Mailbox:                        c.Mailbox,
 		MeshInfo:                       c.MeshInfo,
 		PaymentMethod:                  c.PaymentMethod,
 		Platform:                       c.Platform,
@@ -97,6 +99,7 @@ func NewMock() Client {
 		Integration:                    MeshIntegrationClient{Store: NewStore[client.MeshIntegration]()},
 		LandingZone:                    MeshLandingZoneClient{Store: landingZoneStore},
 		Location:                       MeshLocationClient{Store: NewStore[client.MeshLocation]()},
+		Mailbox:                        MeshMailboxClient{Store: NewStore[client.MeshMailbox]()},
 		MeshInfo:                       MeshInfoClient{},
 		PaymentMethod:                  MeshPaymentMethodClient{Store: NewStore[client.MeshPaymentMethod]()},
 		Platform:                       MeshPlatformClient{Store: platformStore},
