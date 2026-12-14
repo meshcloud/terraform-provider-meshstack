@@ -74,3 +74,28 @@ jobs:
           COPY ${TARGETARCH}/terraform-provider-meshstack /terraform-provider-meshstack
           ENTRYPOINT ["/terraform-provider-meshstack"]
           EOF
+
+  # The runner image copies the snapshot when it is built, so a new snapshot reaches meshcloud-dev only
+  # through a rebuild of the runner's main.
+  dispatch-runner-images:
+    name: Rebuild the runner images
+    needs: snapshot
+    runs-on: ubuntu-latest
+    permissions: {}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Mint a token for the dispatch
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.SATELLITE_GH_APP_ID }} # zizmor: ignore[secrets-outside-env] organization secret
+          private-key: ${{ secrets.SATELLITE_GH_APP_PRIVATE_KEY }} # zizmor: ignore[secrets-outside-env] organization secret
+          owner: meshcloud
+          repositories: building-block-runner
+          permission-actions: write
+      - name: Dispatch the runner image build on main
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: gh workflow run build-images.yml --repo meshcloud/building-block-runner --ref main
