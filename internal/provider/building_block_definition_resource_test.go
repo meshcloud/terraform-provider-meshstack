@@ -944,9 +944,13 @@ func TestAccBuildingBlockDefinition(t *testing.T) {
 							plancheck.ExpectResourceAction(addr, plancheck.ResourceActionUpdate),
 						},
 					},
-					ConfigStateChecks: checkPolicies(
+					ConfigStateChecks: append(checkPolicies(
 						map[string]bool{"manual_triggers": true, "version_upgrade": true},
 						client.MeshBuildingBlockScheduleModeDriftDetection, false),
+						statecheck.ExpectKnownValue(addr,
+							tfjsonpath.New("version_spec").AtMapKey("implementation").AtMapKey("terraform").AtMapKey("enforce_lock_file"),
+							knownvalue.Bool(true)),
+					),
 				},
 				// Relax across an implementation change: github_workflows supports neither the approval gates
 				// nor drift detection, so they have to be gone before the version switches back to it.

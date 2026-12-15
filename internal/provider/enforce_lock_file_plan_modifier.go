@@ -30,12 +30,12 @@ func (enforceLockFileModifier) PlanModifyBool(ctx context.Context, req planmodif
 		resp.PlanValue = req.StateValue
 		return
 	}
-	var priorImplementation types.Object
+	var priorTerraform types.Object
 	if !req.State.Raw.IsNull() {
-		resp.Diagnostics.Append(req.State.GetAttribute(ctx, req.Path.ParentPath(), &priorImplementation)...)
+		resp.Diagnostics.Append(req.State.GetAttribute(ctx, req.Path.ParentPath(), &priorTerraform)...)
 		if resp.Diagnostics.HasError() {
 			return
 		}
 	}
-	resp.PlanValue = types.BoolValue(priorImplementation.IsNull())
+	resp.PlanValue = types.BoolValue(priorTerraform.IsNull())
 }
