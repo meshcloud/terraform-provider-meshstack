@@ -762,7 +762,7 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 										MarkdownDescription: "Requires a committed `.terraform.lock.hcl` in the module folder, generated with OpenTofu. " +
 											"The runner runs `tofu init` without `-upgrade` and fails the run when the lock file is missing or " +
 											"when a provider or its version differs from it. When `false`, the runner runs `tofu init -upgrade` " +
-											"and ignores a lock file. A runner without support for this option ignores it. " +
+											"and ignores a lock file. " +
 											"Defaults to `true` for a new OpenTofu implementation. When omitted, an existing definition keeps its value.",
 										Optional:      true,
 										Computed:      true,
