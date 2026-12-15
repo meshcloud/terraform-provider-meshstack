@@ -758,6 +758,16 @@ func (r *buildingBlockDefinitionResource) Schema(ctx context.Context, _ resource
 										Computed:            true,
 										Default:             booldefault.StaticBool(true),
 									},
+									"enforce_lock_file": schema.BoolAttribute{
+										MarkdownDescription: "Requires a committed `.terraform.lock.hcl` in the module folder, generated with OpenTofu. " +
+											"The runner runs `tofu init` without `-upgrade` and fails the run when the lock file is missing or " +
+											"when a provider or its version differs from it. When `false`, the runner runs `tofu init -upgrade` " +
+											"and ignores a lock file. A runner without support for this option ignores it. " +
+											"Defaults to `true` for a new OpenTofu implementation. When omitted, an existing definition keeps its value.",
+										Optional:      true,
+										Computed:      true,
+										PlanModifiers: []planmodifier.Bool{enforceLockFileModifier{}},
+									},
 									"ssh_known_host": schema.SingleNestedAttribute{
 										MarkdownDescription: "SSH known host configuration.",
 										Optional:            true,

@@ -620,6 +620,7 @@ Required:
 Optional:
 
 - `async` (Boolean) Asynchronous OpenTofu is an advanced option for custom runners and workarounds. Prefer synchronous runs. For an asynchronous pipeline, use a GitHub workflow, Azure DevOps pipeline or GitLab pipeline implementation.
+- `enforce_lock_file` (Boolean) Requires a committed `.terraform.lock.hcl` in the module folder, generated with OpenTofu. The runner runs `tofu init` without `-upgrade` and fails the run when the lock file is missing or when a provider or its version differs from it. When `false`, the runner runs `tofu init -upgrade` and ignores a lock file. A runner without support for this option ignores it. Defaults to `true` for a new OpenTofu implementation. When omitted, an existing definition keeps its value.
 - `pre_run_script` (String) Shell script executed after `tofu init` and before `tofu apply`/`tofu destroy` in the runner container.
 - `ref_name` (String) Git reference (branch, tag, or commit) to use.
 - `repository_path` (String) Path within the repository to the OpenTofu module.

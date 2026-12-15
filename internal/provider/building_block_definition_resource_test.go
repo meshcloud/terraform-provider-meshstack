@@ -58,6 +58,7 @@ func TestAccBuildingBlockDefinition(t *testing.T) {
 		suffix := acctest.RandString(8)
 		vars := hclStepVars{"suffix": suffix}
 		addr := "meshstack_building_block_definition.example_01_terraform"
+		enforceLockFilePath := tfjsonpath.New("version_spec").AtMapKey("implementation").AtMapKey("terraform").AtMapKey("enforce_lock_file")
 		var resourceUuid string
 
 		ApplyAndTest(t, resource.TestCase{
@@ -88,6 +89,18 @@ func TestAccBuildingBlockDefinition(t *testing.T) {
 						PreApply: []plancheck.PlanCheck{
 							plancheck.ExpectResourceAction(addr, plancheck.ResourceActionUpdate),
 						},
+					},
+					ConfigStateChecks: []statecheck.StateCheck{
+						statecheck.ExpectKnownValue(addr, enforceLockFilePath, knownvalue.Bool(false)),
+					},
+				},
+				{
+					Config: hclStep(t, "resources/building_block_definition/01_terraform", 4, vars),
+					ConfigPlanChecks: resource.ConfigPlanChecks{
+						PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+					},
+					ConfigStateChecks: []statecheck.StateCheck{
+						statecheck.ExpectKnownValue(addr, enforceLockFilePath, knownvalue.Bool(false)),
 					},
 				},
 				{
@@ -1577,6 +1590,7 @@ func checkTerraformImplementation() knownvalue.Check {
 		"repository_path":                knownvalue.StringExact("terraform/modules/example"),
 		"ref_name":                       knownvalue.StringExact("v1.0.0"),
 		"use_mesh_http_backend_fallback": knownvalue.Bool(true),
+		"enforce_lock_file":              knownvalue.Bool(true),
 		"ssh_known_host": xknownvalue.MapExact(map[string]knownvalue.Check{
 			"host":      knownvalue.StringExact("github.com"),
 			"key_type":  knownvalue.StringExact("ssh-rsa"),

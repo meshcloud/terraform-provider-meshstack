@@ -219,6 +219,7 @@ resource "meshstack_building_block_definition" "example_01_terraform" {
         repository_path                = "terraform/modules/example" # Optional
         ref_name                       = "v1.0.0"                    # Optional - git ref (branch, tag, commit)
         use_mesh_http_backend_fallback = true                        # Optional: defaults to false
+        enforce_lock_file              = false
 
         # Optional: SSH configuration for private repositories
         ssh_private_key = {

@@ -24,6 +24,7 @@
       "repositoryPath": "buildingblocks/permissions",
       "refName": "add-bbd-resource",
       "useMeshHttpBackendFallback": true,
+      "enforceLockFile": false,
       "sshPrivateKey": {
         "hash": "sha256:46c6abc222cd04811b9bb2e96f81459123407977ab95565d7a3017a4a64bc48d"
       }

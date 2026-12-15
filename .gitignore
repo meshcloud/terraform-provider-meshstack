@@ -1,6 +1,7 @@
 *.tfstate
 *.tfplan
 .terraform*
+!/internal/provider/testdata/tf-building-block/main/.terraform.lock.hcl
 
 *.backup
 *.log

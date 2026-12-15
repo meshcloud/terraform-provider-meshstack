@@ -53,12 +53,12 @@ var (
 // So: change a digest below only alongside a deliberate hash-version bump, never on its own.
 func Test_versionContentHash(t *testing.T) {
 	const (
-		digestExample      = "814c7b4eb579d555f4f1589bd34c4f913d250fe1d5fda7b2fdffe05e75fcd910"
-		digestRelevant     = "6ddbadbe5eb3baa76e7a2488f22ce62bd0e94eb380cbfbd55724231f704264dc"
-		digestNullOutputs  = "1a24f70de617e64fc258ceca4a4b7159ecebd9a95acd4ea40851e443c080038e"
-		digestDisplayOrder = "a7cba4239e3d448387d188d1457bd3e00aa66694244dd6e26e8d7a055c9c4075"
-		digestIsOptional   = "8543e0869e73f8a72779e4cb5a80a0363ecf763d53da46878b41234d7efe18d8"
-		digestCondition    = "099b5ea48b4b29edb8399dac513e3093f7dbd7477206d09f5f836d9caa92d8f4"
+		digestExample      = "fe5358979bc14e0596d0e3efeb7f460830090f7a5d5ca012079109bcb5a7983c"
+		digestRelevant     = "893628959e877128809ed648d465bb337790a7a90c93c27c6f712e25999f2ee4"
+		digestNullOutputs  = "43c8ba7299414ef9a7efe7b1003ff33f4ab6045d3fac5fa82d649455b9676e7d"
+		digestDisplayOrder = "f6ae256ab02d8c7cbd02c6c7d275beebf193b274cb8216d5a4abc16589f5a092"
+		digestIsOptional   = "375127baf88a6f35d960eb7e9ab0bd014bfe6c73bda43caf00239e4d112522ea"
+		digestCondition    = "6cb8155163841e0c63b877811c93417bd560c2db72c7b3de5b11225bfd053930"
 	)
 	require.NotEqual(t, digestExample, digestRelevant)
 
@@ -90,7 +90,7 @@ func Test_versionContentHash(t *testing.T) {
 // version instead of a spurious "changed" — see Test_contentHash_compareToStored_acrossVersions), so it must
 // be paired with an intentional edit here.
 func Test_contentHash_currentVersion(t *testing.T) {
-	require.Equal(t, 7, currentHashVersion)
+	require.Equal(t, 8, currentHashVersion)
 
 	h := forTestCalculateContentHash(t, versionSpecJson)
 	require.Equal(t, currentHashVersion, h.hashVersion)
