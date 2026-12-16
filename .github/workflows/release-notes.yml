@@ -36,6 +36,14 @@ jobs:
             ~/.cache/go-build
           key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
       - name: Preview the release notes
-        run: go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*' HEAD^)..HEAD" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          status=0
+          go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*' HEAD^)..HEAD" >> "$GITHUB_STEP_SUMMARY" 2> "$RUNNER_TEMP/releaser.log" || status=$?
+          cat "$RUNNER_TEMP/releaser.log" >&2
+          [[ $status -eq 0 ]] || exit "$status"
+          if grep -q '^::warning::' "$RUNNER_TEMP/releaser.log"; then
+            echo "::error::Fix the release notes warnings before the next release."
+            exit 1
+          fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

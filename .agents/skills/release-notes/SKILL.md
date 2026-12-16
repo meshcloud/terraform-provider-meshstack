@@ -105,8 +105,9 @@ GOWORK=off go run ./tools/releaser "$(git describe --tags --abbrev=0 --match 'v*
 The notes go to stdout. The warnings and the next version go to stderr. The releaser needs a token
 in `GITHUB_TOKEN` or `GH_TOKEN` to read the pull requests, the authors and the issues from GitHub;
 `export GH_TOKEN=$(gh auth token)` sets one. Without a token it warns, and every entry uses the
-commit text. The `Release notes` workflow runs the same command on every push to `main` and
-shows the notes in its run summary.
+commit text. The `Release notes` workflow runs the same command on every push to `main`, shows
+the notes in its run summary and fails on any warning. The `Release` workflow only warns, so a
+tag still gets its release.
 
 Fix a warning about a blockquote count by editing the pull request description, then run the
 preview again. The releaser reads merged pull requests only, so the commits of an open pull request
