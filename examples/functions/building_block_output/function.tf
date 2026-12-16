@@ -1,8 +1,9 @@
-locals {
-  # A STRING output, decoded to a string.
-  bucket_name = provider::meshstack::building_block_output(meshstack_building_block.bucket.status, "bucket_name")
+output "api_key_echo" {
+  value = provider::meshstack::building_block_output(meshstack_building_block.example_tenant.status, "api_key_echo")
+}
 
-  # A CODE output, decoded to the object its code holds. The fallback keeps a destroy planning
-  # after the building block failed before it wrote this output.
-  bucket_config = provider::meshstack::building_block_output(meshstack_building_block.bucket.status, "config", {})
+# The fallback applies only while the building block has not succeeded, for example so that a destroy
+# still plans after its run failed before it wrote this output.
+output "api_key_echo_or_null" {
+  value = provider::meshstack::building_block_output(meshstack_building_block.example_tenant.status, "api_key_echo", null)
 }

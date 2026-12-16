@@ -15,7 +15,7 @@ When the output is missing, the result depends on `status.succeeded`:
 | Output | `succeeded` | Result |
 |---|---|---|
 | present | any | the decoded value |
-| missing | `false` | `fallback` when given, otherwise an error that names the output, `action` and `health_status` |
+| missing | `false`, for a failed run and for one still pending or in progress | `fallback` when given, `null` included, otherwise an error that names the output, `action` and `health_status` |
 | missing | `true` | always an error, so a misspelled name cannot hide behind `fallback` |
 | unknown | any | unknown |
 
@@ -24,13 +24,14 @@ A `fallback` lets a configuration still plan, for example a destroy, after a bui
 ## Example Usage
 
 ```terraform
-locals {
-  # A STRING output, decoded to a string.
-  bucket_name = provider::meshstack::building_block_output(meshstack_building_block.bucket.status, "bucket_name")
+output "api_key_echo" {
+  value = provider::meshstack::building_block_output(meshstack_building_block.example_tenant.status, "api_key_echo")
+}
 
-  # A CODE output, decoded to the object its code holds. The fallback keeps a destroy planning
-  # after the building block failed before it wrote this output.
-  bucket_config = provider::meshstack::building_block_output(meshstack_building_block.bucket.status, "config", {})
+# The fallback applies only while the building block has not succeeded, for example so that a destroy
+# still plans after its run failed before it wrote this output.
+output "api_key_echo_or_null" {
+  value = provider::meshstack::building_block_output(meshstack_building_block.example_tenant.status, "api_key_echo", null)
 }
 ```
 

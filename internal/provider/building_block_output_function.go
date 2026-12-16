@@ -57,7 +57,7 @@ func (f buildingBlockOutputFunction) Definition(ctx context.Context, request fun
 			"| Output | `succeeded` | Result |\n" +
 			"|---|---|---|\n" +
 			"| present | any | the decoded value |\n" +
-			"| missing | `false` | `fallback` when given, otherwise an error that names the output, `action` and `health_status` |\n" +
+			"| missing | `false`, for a failed run and for one still pending or in progress | `fallback` when given, `null` included, otherwise an error that names the output, `action` and `health_status` |\n" +
 			"| missing | `true` | always an error, so a misspelled name cannot hide behind `fallback` |\n" +
 			"| unknown | any | unknown |\n\n" +
 			"A `fallback` lets a configuration still plan, for example a destroy, after a building block failed before " +

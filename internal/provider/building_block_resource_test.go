@@ -216,7 +216,7 @@ func TestAccBuildingBlock(t *testing.T) {
 
 	// The mock hashes sensitive plaintext like the backend, so the hash check runs in both modes.
 	t.Run("02_tenant", func(t *testing.T) {
-		vars := hclStepVars{"suffix": acctest.RandString(8), "repository_url": terraformTestdataRepoURL(t)}
+		vars := hclStepVars{"suffix": acctest.RandString(8), "repository_url": terraformTestdataRepoURL(t), "output_function_example": ""}
 		buildingBlockAddr := "meshstack_building_block.example_tenant"
 
 		// api_key (sensitive STRING USER_INPUT) surfaces as a non-empty hash in all_inputs in both modes.
@@ -231,7 +231,10 @@ func TestAccBuildingBlock(t *testing.T) {
 				statecheck.ExpectKnownValue(buildingBlockAddr,
 					tfjsonpath.New("status").AtMapKey("outputs").AtMapKey("api_key_echo").AtMapKey("value"),
 					knownvalue.StringExact(`"super-secret-api-key"`)),
+				statecheck.ExpectKnownOutputValue("api_key_echo", knownvalue.StringExact("super-secret-api-key")),
+				statecheck.ExpectKnownOutputValue("api_key_echo_or_null", knownvalue.StringExact("super-secret-api-key")),
 			)
+			vars["output_function_example"] = "true"
 		}
 
 		ApplyAndTest(t, resource.TestCase{
