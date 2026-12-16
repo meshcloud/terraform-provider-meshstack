@@ -2,7 +2,9 @@ package clientmock
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/meshcloud/meshstack-cli/client"
 )
 
@@ -43,4 +45,33 @@ func seededUser() *client.MeshUser {
 		Spec:     client.MeshUserSpec{Email: SeededUsername, FirstName: "Customer", LastName: "Meshcloud", Tags: map[string][]string{}},
 		Status:   client.MeshUserStatus{Lifecycle: client.MeshUserLifecycle{State: "ACTIVE"}},
 	}
+}
+
+func (m MeshUserClient) Create(_ context.Context, user client.MeshUser) (client.MeshUser, error) {
+	if existing, _ := m.Store.Get(user.Metadata.Name); existing != nil {
+		return client.MeshUser{}, fmt.Errorf("meshUser with metadata.name '%s' already exists", user.Metadata.Name)
+	}
+	created := client.MeshUser{
+		Metadata: client.MeshUserMetadata{Name: user.Metadata.Name, Uuid: uuid.NewString()},
+		Spec:     user.Spec,
+		Status:   client.MeshUserStatus{Lifecycle: client.MeshUserLifecycle{State: "ACTIVE"}},
+	}
+	created.Spec.Tags = copyTags(user.Spec.Tags)
+	m.Store.Set(created.Metadata.Name, &created)
+	return created, nil
+}
+
+func (m MeshUserClient) Update(_ context.Context, user client.MeshUser) (client.MeshUser, error) {
+	existing, _ := m.Store.Get(user.Metadata.Name)
+	if existing == nil {
+		return client.MeshUser{}, fmt.Errorf("user not found: %s", user.Metadata.Name)
+	}
+	existing.Spec = user.Spec
+	existing.Spec.Tags = copyTags(user.Spec.Tags)
+	return *existing, nil
+}
+
+func (m MeshUserClient) Delete(_ context.Context, username string) error {
+	m.Store.Delete(username)
+	return nil
 }

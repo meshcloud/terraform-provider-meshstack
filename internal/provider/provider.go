@@ -138,6 +138,7 @@ func (p *MeshStackProvider) Resources(_ context.Context) []func() resource.Resou
 		NewProjectTagValueResource,
 		NewWorkspaceUserGroupResource,
 		NewWorkspaceUserGroupMemberResource,
+		NewUserResource,
 		NewBuildingBlockResource,
 		NewBuildingBlockDefinitionResource,
 		NewTagDefinitionResource,
