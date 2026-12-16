@@ -30,7 +30,6 @@ type userDataSource struct {
 
 type userFilter struct {
 	Name  *string
-	Uuid  *string
 	Email *string
 	Euid  *string
 }
@@ -47,7 +46,6 @@ func userAttributes() map[string]schema.Attribute {
 			Computed:            true,
 			Attributes: map[string]schema.Attribute{
 				"name": computedString("Username of the user. A workspace user group lists its members by it, and a user binding names the user by it in `subject.name`."),
-				"uuid": computedString("UUID of the user."),
 			},
 		},
 		"spec": schema.SingleNestedAttribute{
@@ -90,12 +88,12 @@ func (d *userDataSource) Configure(_ context.Context, req datasource.ConfigureRe
 
 func (d *userDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	attributes := userAttributes()
-	attributes["metadata"] = asFilter(attributes["metadata"], "name", "uuid")
+	attributes["metadata"] = asFilter(attributes["metadata"], "name")
 	attributes["spec"] = asFilter(attributes["spec"], "email", "euid")
 
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Read the one meshUser that matches what you set in `metadata` and `spec`, such as `spec.email`. " +
-			"Set at least one of `metadata.name`, `metadata.uuid`, `spec.email` and `spec.euid`. " +
+			"Set at least one of `metadata.name`, `spec.email` and `spec.euid`. " +
 			"It fails unless exactly one user matches, so you can use it to check that a user exists. " +
 			"Deleted users are not found.\n\n" +
 			"~> Needs an API key with the admin permission `ADM_USER_LIST`. meshStack has no workspace-scoped " +
@@ -108,7 +106,6 @@ func (d *userDataSource) ConfigValidators(_ context.Context) []datasource.Config
 	return []datasource.ConfigValidator{
 		datasourcevalidator.AtLeastOneOf(
 			path.MatchRoot("metadata").AtName("name"),
-			path.MatchRoot("metadata").AtName("uuid"),
 			path.MatchRoot("spec").AtName("email"),
 			path.MatchRoot("spec").AtName("euid"),
 		),
@@ -118,7 +115,6 @@ func (d *userDataSource) ConfigValidators(_ context.Context) []datasource.Config
 func (d *userDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
 	var filter userFilter
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("metadata").AtName("name"), &filter.Name)...)
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("metadata").AtName("uuid"), &filter.Uuid)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("spec").AtName("email"), &filter.Email)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("spec").AtName("euid"), &filter.Euid)...)
 	if resp.Diagnostics.HasError() {
@@ -131,8 +127,11 @@ func (d *userDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		return
 	}
 
-	user := onlyMatch("user", "`metadata.uuid`", filter, users, filter.matches, func(user client.MeshUser) string {
-		return fmt.Sprintf("%s (%s)", user.Metadata.Uuid, user.Metadata.Name)
+	user := onlyMatch("user", "`metadata.name`, or `spec.euid` for users that share a username", filter, users, filter.matches, func(user client.MeshUser) string {
+		if user.Spec.Euid == nil || *user.Spec.Euid == "" {
+			return user.Metadata.Name
+		}
+		return fmt.Sprintf("%s (EUID %s)", user.Metadata.Name, *user.Spec.Euid)
 	}, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
@@ -143,7 +142,6 @@ func (d *userDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 func (filter userFilter) listFilter() client.MeshUserFilter {
 	return client.MeshUserFilter{
 		Username: valueOrEmpty(filter.Name),
-		Uuid:     valueOrEmpty(filter.Uuid),
 		Email:    valueOrEmpty(filter.Email),
 		Euid:     valueOrEmpty(filter.Euid),
 	}
@@ -151,7 +149,6 @@ func (filter userFilter) listFilter() client.MeshUserFilter {
 
 func (filter userFilter) matches(user client.MeshUser) bool {
 	return (filter.Name == nil || user.Metadata.Name == *filter.Name) &&
-		(filter.Uuid == nil || user.Metadata.Uuid == *filter.Uuid) &&
 		(filter.Email == nil || strings.EqualFold(user.Spec.Email, *filter.Email)) &&
 		(filter.Euid == nil || user.Spec.Euid != nil && *user.Spec.Euid == *filter.Euid)
 }
@@ -163,7 +160,6 @@ func (filter userFilter) String() string {
 		value *string
 	}{
 		{"metadata.name", filter.Name},
-		{"metadata.uuid", filter.Uuid},
 		{"spec.email", filter.Email},
 		{"spec.euid", filter.Euid},
 	} {

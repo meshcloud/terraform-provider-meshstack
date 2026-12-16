@@ -51,10 +51,6 @@ Required:
 
 - `name` (String) Username of the user. A workspace user group lists its members by it, and a user binding names the user by it in `subject.name`.
 
-Read-Only:
-
-- `uuid` (String) UUID of the user.
-
 
 <a id="nestedatt--spec"></a>
 ### Nested Schema for `spec`

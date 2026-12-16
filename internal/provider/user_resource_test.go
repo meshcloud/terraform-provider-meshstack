@@ -10,8 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/meshcloud/meshstack-cli/client"
-
-	"github.com/meshcloud/terraform-provider-meshstack/internal/provider/acctest/xknownvalue"
 )
 
 func TestAccUser(t *testing.T) {
@@ -35,7 +33,6 @@ func TestAccUser(t *testing.T) {
 						"name": knownvalue.StringExact(username),
 					})),
 					statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("metadata").AtMapKey("name"), knownvalue.StringExact(username)),
-					statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("metadata").AtMapKey("uuid"), xknownvalue.NotEmptyString()),
 					statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("email"), knownvalue.StringExact(username)),
 					statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("first_name"), knownvalue.StringExact("Test")),
 					statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("last_name"), knownvalue.StringExact("User")),

@@ -68,7 +68,6 @@ Read-Only:
 Read-Only:
 
 - `name` (String) Username of the user. A workspace user group lists its members by it, and a user binding names the user by it in `subject.name`.
-- `uuid` (String) UUID of the user.
 
 
 <a id="nestedatt--users--ref"></a>

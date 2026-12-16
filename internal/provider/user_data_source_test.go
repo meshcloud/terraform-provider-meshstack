@@ -23,7 +23,6 @@ func TestAccUserDataSource(t *testing.T) {
 				Config: hclStep(t, "data-sources/user", 1, vars),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("data.meshstack_user.by_name", tfjsonpath.New("metadata").AtMapKey("name"), knownvalue.StringExact(seededUsername)),
-					statecheck.ExpectKnownValue("data.meshstack_user.by_name", tfjsonpath.New("metadata").AtMapKey("uuid"), xknownvalue.NotEmptyString()),
 					statecheck.ExpectKnownValue("data.meshstack_user.by_name", tfjsonpath.New("ref"), knownvalue.ObjectExact(map[string]knownvalue.Check{
 						"kind": knownvalue.StringExact(client.MeshObjectKind.User),
 						"name": knownvalue.StringExact(seededUsername),
@@ -31,8 +30,8 @@ func TestAccUserDataSource(t *testing.T) {
 					statecheck.ExpectKnownValue("data.meshstack_user.by_name", tfjsonpath.New("spec").AtMapKey("email"), xknownvalue.NotEmptyString()),
 					statecheck.ExpectKnownValue("data.meshstack_user.by_name", tfjsonpath.New("status").AtMapKey("lifecycle").AtMapKey("state"), knownvalue.StringExact("ACTIVE")),
 					statecheck.CompareValuePairs(
-						"data.meshstack_user.by_name", tfjsonpath.New("metadata").AtMapKey("uuid"),
-						"data.meshstack_user.by_email", tfjsonpath.New("metadata").AtMapKey("uuid"),
+						"data.meshstack_user.by_name", tfjsonpath.New("metadata").AtMapKey("name"),
+						"data.meshstack_user.by_email", tfjsonpath.New("metadata").AtMapKey("name"),
 						compare.ValuesSame(),
 					),
 				},
