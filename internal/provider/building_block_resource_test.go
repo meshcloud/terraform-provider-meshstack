@@ -232,7 +232,7 @@ func TestAccBuildingBlock(t *testing.T) {
 					tfjsonpath.New("status").AtMapKey("outputs").AtMapKey("api_key_echo").AtMapKey("value"),
 					knownvalue.StringExact(`"super-secret-api-key"`)),
 				statecheck.ExpectKnownOutputValue("api_key_echo", knownvalue.StringExact("super-secret-api-key")),
-				statecheck.ExpectKnownOutputValue("api_key_echo_or_null", knownvalue.StringExact("super-secret-api-key")),
+				statecheck.ExpectKnownOutputValue("api_key_echo_or_empty", knownvalue.StringExact("super-secret-api-key")),
 			)
 			vars["output_function_example"] = "true"
 		}

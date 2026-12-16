@@ -12,7 +12,3 @@ resource "terraform_data" "status" {
 output "name" {
   value = provider::meshstack::building_block_output(terraform_data.status.output, "name")
 }
-
-output "name_with_null_fallback" {
-  value = provider::meshstack::building_block_output(terraform_data.status.output, "name", null)
-}

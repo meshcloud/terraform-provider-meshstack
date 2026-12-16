@@ -32,7 +32,6 @@ func TestAccBuildingBlockOutputFunction(t *testing.T) {
 						"extra":    knownvalue.Null(),
 					})),
 					statecheck.ExpectKnownOutputValue("config_region", knownvalue.StringExact("eu")),
-					statecheck.ExpectKnownOutputValue("name_with_null_fallback", knownvalue.StringExact("my-name")),
 				},
 			}},
 		})
@@ -106,7 +105,6 @@ func TestAccBuildingBlockOutputFunction(t *testing.T) {
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownOutputValue("name", knownvalue.StringExact("my-name")),
-					statecheck.ExpectKnownOutputValue("name_with_null_fallback", knownvalue.StringExact("my-name")),
 				},
 			}},
 		})

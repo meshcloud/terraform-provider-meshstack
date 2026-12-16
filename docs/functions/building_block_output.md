@@ -15,11 +15,11 @@ When the output is missing, the result depends on `status.succeeded`:
 | Output | `succeeded` | Result |
 |---|---|---|
 | present | any | the decoded value |
-| missing | `false`, for a failed run and for one still pending or in progress | `fallback` when given, `null` included, otherwise an error that names the output, `action` and `health_status` |
+| missing | `false`, for a failed run and for one still pending or in progress | `fallback` when given, otherwise an error that names the output, `action` and `health_status` |
 | missing | `true` | always an error, so a misspelled name cannot hide behind `fallback` |
 | unknown | any | unknown |
 
-A `fallback` lets a configuration still plan, for example a destroy, after a building block failed before it wrote its outputs, and a misspelled output name still fails. While `status` or its `outputs` are unknown during planning, for example because the building block runs again, the result is unknown.
+A `fallback` lets a configuration still plan, for example a destroy, after a building block failed before it wrote its outputs, and a misspelled output name still fails. OpenTofu does not pass a `null` argument to a provider function, so give a fallback of the output's type, such as `""` or `{}`. While `status` or its `outputs` are unknown during planning, for example because the building block runs again, the result is unknown.
 
 ## Example Usage
 
@@ -30,8 +30,8 @@ output "api_key_echo" {
 
 # The fallback applies only while the building block has not succeeded, for example so that a destroy
 # still plans after its run failed before it wrote this output.
-output "api_key_echo_or_null" {
-  value = provider::meshstack::building_block_output(meshstack_building_block.example_tenant.status, "api_key_echo", null)
+output "api_key_echo_or_empty" {
+  value = provider::meshstack::building_block_output(meshstack_building_block.example_tenant.status, "api_key_echo", "")
 }
 ```
 
