@@ -36,3 +36,7 @@ output "config" {
 output "config_region" {
   value = provider::meshstack::building_block_output(local.status, "config").region
 }
+
+output "name_with_null_fallback" {
+  value = provider::meshstack::building_block_output(local.status, "name", null)
+}
