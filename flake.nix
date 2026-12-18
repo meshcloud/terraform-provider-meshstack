@@ -3,20 +3,17 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    nixpkgs-opentofu.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
-
-  outputs = { self, nixpkgs, nixpkgs-opentofu }:
+  outputs = { self, nixpkgs }:
     let
       supportedSystems = [ "x86_64-linux" "aarch64-darwin" ];
       forEachSupportedSystem = f: nixpkgs.lib.genAttrs supportedSystems (system: f {
         pkgs = import nixpkgs { inherit system; };
-        opentofu = nixpkgs-opentofu.legacyPackages.${system}.opentofu;
       });
     in
     {
-      devShells = forEachSupportedSystem ({ pkgs, opentofu }: {
+      devShells = forEachSupportedSystem ({ pkgs }: {
         default = pkgs.mkShell {
           packages = with pkgs; [
             # go 1.27 (pinned, in lock-step with go.mod and with meshstack-cli)
@@ -41,7 +38,7 @@
             export GOTOOLCHAIN=local
 
             # Taskfile.yml sets the same two for its test tasks; these cover a bare `go test`.
-            export TF_ACC_TERRAFORM_PATH="${opentofu}/bin/tofu"
+            export TF_ACC_TERRAFORM_PATH="${pkgs.opentofu}/bin/tofu"
             export TF_ACC_PROVIDER_HOST=registry.opentofu.org
           '';
         };
