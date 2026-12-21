@@ -3,6 +3,7 @@ package clientmock
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/meshcloud/meshstack-cli/client"
@@ -27,14 +28,14 @@ func (m MeshApiKeyClient) Create(_ context.Context, apiKey client.MeshApiKey) (c
 	m.Store.Set(apiKeyUuid, stored)
 
 	created := *stored
-	created.Status = &client.MeshApiKeyStatus{ClientId: apiKeyUuid, ClientSecret: new("secret-" + uuid.NewString())}
+	created.Status = withExpiry(client.MeshApiKeyStatus{ClientId: apiKeyUuid, ClientSecret: new("secret-" + uuid.NewString())}, stored.Spec)
 	return created, nil
 }
 
 func (m MeshApiKeyClient) Read(_ context.Context, uuid string) (*client.MeshApiKey, error) {
 	if apiKey, ok := m.Store.Get(uuid); ok {
 		result := *apiKey
-		result.Status = &client.MeshApiKeyStatus{ClientId: uuid}
+		result.Status = withExpiry(client.MeshApiKeyStatus{ClientId: uuid}, result.Spec)
 		return &result, nil
 	}
 	return nil, nil
@@ -52,7 +53,7 @@ func (m MeshApiKeyClient) Update(_ context.Context, apiKey client.MeshApiKey) (c
 	existing.Spec = apiKey.Spec
 
 	result := *existing
-	result.Status = &client.MeshApiKeyStatus{ClientId: uuid}
+	result.Status = withExpiry(client.MeshApiKeyStatus{ClientId: uuid}, result.Spec)
 
 	if expiresAtChanged {
 		// Secret is rotated when expires_at changes.
@@ -66,4 +67,15 @@ func (m MeshApiKeyClient) Update(_ context.Context, apiKey client.MeshApiKey) (c
 func (m MeshApiKeyClient) Delete(_ context.Context, uuid string) error {
 	m.Store.Delete(uuid)
 	return nil
+}
+
+func withExpiry(status client.MeshApiKeyStatus, spec client.MeshApiKeySpec) *client.MeshApiKeyStatus {
+	if spec.ExpiresAt != nil {
+		expiryDate, err := time.Parse(time.DateOnly, *spec.ExpiresAt)
+		if err != nil {
+			panic(err)
+		}
+		status.ExpiresAt = expiryDate.AddDate(0, 0, 1)
+	}
+	return &status
 }

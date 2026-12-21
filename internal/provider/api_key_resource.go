@@ -3,7 +3,9 @@ package provider
 import (
 	"context"
 	"regexp"
+	"slices"
 
+	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -92,7 +94,7 @@ func (r *apiKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 					},
 					"expires_at": schema.StringAttribute{
 						Optional:            true,
-						MarkdownDescription: "Expiry date of the API key (ISO date, e.g. `2027-06-30`). If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.",
+						MarkdownDescription: "Expiry date of the API key in the format `YYYY-MM-DD`, e.g. `2027-06-30`. The key works through the end of that day in UTC; `status.expires_at` shows the resulting time. If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.",
 						Validators: []validator.String{
 							stringvalidator.RegexMatches(regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`), "must be a date in the format YYYY-MM-DD"),
 						},
@@ -114,6 +116,12 @@ func (r *apiKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 						Computed:            true,
 						Sensitive:           true,
 						MarkdownDescription: "The client secret for authentication. Stored in state after creation and rotated when `expires_at` changes. The API only returns this value on create and on secret rotation.",
+						PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+					},
+					"expires_at": schema.StringAttribute{
+						Computed:            true,
+						CustomType:          timetypes.RFC3339Type{},
+						MarkdownDescription: "The time from which meshStack rejects the API key, in RFC 3339 format. A key works through the day of `spec.expires_at` in UTC, so this is the start of the next day in UTC: `2027-06-30` gives `2027-07-01T00:00:00Z`. Empty for a key that never expires.",
 						PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 					},
 				},
@@ -139,16 +147,13 @@ func (r *apiKeyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	// An expires_at known only at apply time may still rotate the secret. Terraform re-plans with the
 	// known value then, and rejects a client_secret that was known here but turns unknown there.
 	if planExpiresAt.IsUnknown() || planExpiresAt.ValueString() != stateExpiresAt.ValueString() {
-		// Rotating the secret: mark client_secret as unknown so TF expects a new value.
 		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("status").AtName("client_secret"), types.StringUnknown())...)
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("status").AtName("expires_at"), timetypes.NewRFC3339Unknown())...)
 	}
 }
 
 func (r *apiKeyResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	plan := generic.Get[*client.MeshApiKey](ctx, req.Plan, &resp.Diagnostics,
-		generic.WithSliceTypeAsSet(clientTypes.IsSet),
-		generic.WithSetUnknownValueToZero(),
-	)
+	plan := generic.Get[*client.MeshApiKey](ctx, req.Plan, &resp.Diagnostics, apiKeyConverterOptions(generic.WithSetUnknownValueToZero())...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -159,7 +164,7 @@ func (r *apiKeyResource) Create(ctx context.Context, req resource.CreateRequest,
 		return
 	}
 
-	resp.Diagnostics.Append(generic.Set(ctx, &resp.State, created, generic.WithSliceTypeAsSet(clientTypes.IsSet))...)
+	resp.Diagnostics.Append(generic.Set(ctx, &resp.State, created, apiKeyConverterOptions()...)...)
 }
 
 func (r *apiKeyResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -188,14 +193,11 @@ func (r *apiKeyResource) Read(ctx context.Context, req resource.ReadRequest, res
 		apiKey.Status.ClientSecret = stateSecret
 	}
 
-	resp.Diagnostics.Append(generic.Set(ctx, &resp.State, apiKey, generic.WithSliceTypeAsSet(clientTypes.IsSet))...)
+	resp.Diagnostics.Append(generic.Set(ctx, &resp.State, apiKey, apiKeyConverterOptions()...)...)
 }
 
 func (r *apiKeyResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	plan := generic.Get[*client.MeshApiKey](ctx, req.Plan, &resp.Diagnostics,
-		generic.WithSliceTypeAsSet(clientTypes.IsSet),
-		generic.WithSetUnknownValueToZero(),
-	)
+	plan := generic.Get[*client.MeshApiKey](ctx, req.Plan, &resp.Diagnostics, apiKeyConverterOptions(generic.WithSetUnknownValueToZero())...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -215,7 +217,7 @@ func (r *apiKeyResource) Update(ctx context.Context, req resource.UpdateRequest,
 		updated.Status.ClientSecret = stateSecret
 	}
 
-	resp.Diagnostics.Append(generic.Set(ctx, &resp.State, updated, generic.WithSliceTypeAsSet(clientTypes.IsSet))...)
+	resp.Diagnostics.Append(generic.Set(ctx, &resp.State, updated, apiKeyConverterOptions()...)...)
 }
 
 func (r *apiKeyResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -227,6 +229,10 @@ func (r *apiKeyResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	if err := r.meshApiKeyClient.Delete(ctx, uuid); err != nil {
 		resp.Diagnostics.AddError("Unable to delete API key", err.Error())
 	}
+}
+
+func apiKeyConverterOptions(opts ...generic.ConverterOption) generic.ConverterOptions {
+	return slices.Concat(timeConverters, generic.ConverterOptions{generic.WithSliceTypeAsSet(clientTypes.IsSet)}, opts)
 }
 
 func permissionsMarkdown() string {

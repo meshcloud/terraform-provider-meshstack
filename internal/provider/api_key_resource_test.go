@@ -33,6 +33,7 @@ func TestAccApiKey(t *testing.T) {
 					statecheck.ExpectKnownValue(apiKeyAddr, tfjsonpath.New("spec").AtMapKey("display_name"), knownvalue.StringExact("ci-key")),
 					statecheck.ExpectKnownValue(apiKeyAddr, tfjsonpath.New("status").AtMapKey("client_id"), xknownvalue.NotEmptyString()),
 					statecheck.ExpectKnownValue(apiKeyAddr, tfjsonpath.New("status").AtMapKey("client_secret"), xknownvalue.NotEmptyString()),
+					statecheck.ExpectKnownValue(apiKeyAddr, tfjsonpath.New("status").AtMapKey("expires_at"), knownvalue.Null()),
 				},
 			},
 			{
@@ -57,6 +58,7 @@ func TestAccApiKey(t *testing.T) {
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(apiKeyAddr, tfjsonpath.New("spec").AtMapKey("expires_at"), knownvalue.StringExact("2099-06-30")),
+					statecheck.ExpectKnownValue(apiKeyAddr, tfjsonpath.New("status").AtMapKey("expires_at"), knownvalue.StringExact("2099-07-01T00:00:00Z")),
 					statecheck.ExpectKnownValue(apiKeyAddr, tfjsonpath.New("status").AtMapKey("client_secret"), xknownvalue.NotEmptyString()),
 				},
 			},

@@ -89,7 +89,7 @@ Required:
 
 Optional:
 
-- `expires_at` (String) Expiry date of the API key (ISO date, e.g. `2027-06-30`). If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.
+- `expires_at` (String) Expiry date of the API key in the format `YYYY-MM-DD`, e.g. `2027-06-30`. The key works through the end of that day in UTC; `status.expires_at` shows the resulting time. If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.
 
 
 <a id="nestedatt--status"></a>
@@ -99,3 +99,4 @@ Read-Only:
 
 - `client_id` (String) The client ID used for authentication.
 - `client_secret` (String, Sensitive) The client secret for authentication. Stored in state after creation and rotated when `expires_at` changes. The API only returns this value on create and on secret rotation.
+- `expires_at` (String) The time from which meshStack rejects the API key, in RFC 3339 format. A key works through the day of `spec.expires_at` in UTC, so this is the start of the next day in UTC: `2027-06-30` gives `2027-07-01T00:00:00Z`. Empty for a key that never expires.
