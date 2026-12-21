@@ -8,6 +8,6 @@ resource "meshstack_api_key" "example" {
     permissions  = ["LANDINGZONE_LIST", "PROJECT_LIST"]
     # expires_at is optional; if omitted the key never expires.
     # Setting an expiry is recommended for security best practices.
-    # expires_at = "2025-12-31"
+    # expires_at = "2027-06-30"
   }
 }

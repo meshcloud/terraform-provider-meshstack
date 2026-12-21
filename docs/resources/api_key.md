@@ -26,7 +26,7 @@ resource "meshstack_api_key" "example" {
     permissions  = ["LANDINGZONE_LIST", "PROJECT_LIST"]
     # expires_at is optional; if omitted the key never expires.
     # Setting an expiry is recommended for security best practices.
-    # expires_at = "2025-12-31"
+    # expires_at = "2027-06-30"
   }
 }
 ```
@@ -89,7 +89,7 @@ Required:
 
 Optional:
 
-- `expires_at` (String) Expiry date of the API key (ISO date, e.g. `2025-12-31`). If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.
+- `expires_at` (String) Expiry date of the API key (ISO date, e.g. `2027-06-30`). If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.
 
 
 <a id="nestedatt--status"></a>

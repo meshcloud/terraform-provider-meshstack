@@ -2,8 +2,10 @@ package provider
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -90,7 +92,10 @@ func (r *apiKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 					},
 					"expires_at": schema.StringAttribute{
 						Optional:            true,
-						MarkdownDescription: "Expiry date of the API key (ISO date, e.g. `2025-12-31`). If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.",
+						MarkdownDescription: "Expiry date of the API key (ISO date, e.g. `2027-06-30`). If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.",
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`), "must be a date in the format YYYY-MM-DD"),
+						},
 					},
 				},
 			},
