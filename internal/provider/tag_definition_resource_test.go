@@ -46,6 +46,21 @@ func TestAccTagDefinitionResource_SingleSelectWithLocalOptions(t *testing.T) {
 	})
 }
 
+func TestTagDefinitionResource_ValueTypeFromCount(t *testing.T) {
+	vars := hclStepVars{"suffix": acctest.RandString(8)}
+
+	ApplyAndTest(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: hclStep(t, "resources/tag_definition/value_type_from_count", 1, vars),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("meshstack_tag_definition.from_count[1]", tfjsonpath.New("spec").AtMapKey("value_type").AtMapKey("single_select").AtMapKey("default_value"), knownvalue.StringExact("a")),
+				},
+			},
+		},
+	})
+}
+
 // TestTagDefinitionResource_OptionsCoerceNumbersToStrings verifies that Terraform's
 // type system automatically coerces number literals to strings in a list(string)
 // context — options = [1, 2, 3] is accepted and stored as ["1", "2", "3"].

@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/meshcloud/meshstack-cli/client"
 
 	"github.com/meshcloud/terraform-provider-meshstack/internal/modifiers/tagdefinitionmodifier"
@@ -64,17 +65,24 @@ func (r *tagDefinitionResource) Configure(_ context.Context, req resource.Config
 }
 
 func (r *tagDefinitionResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var spec tagDefinitionSpec
+	var valueTypeObject types.Object
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("spec").AtName("value_type"), &valueTypeObject)...)
+	if resp.Diagnostics.HasError() || valueTypeObject.IsNull() || valueTypeObject.IsUnknown() {
+		return
+	}
+	for _, attribute := range valueTypeObject.Attributes() {
+		if attribute.IsUnknown() {
+			return
+		}
+	}
 
-	diags := req.Config.GetAttribute(ctx, path.Root("spec"), &spec)
-
-	resp.Diagnostics.Append(diags...)
+	var valueType tagDefinitionValueType
+	resp.Diagnostics.Append(valueTypeObject.As(ctx, &valueType, basetypes.ObjectAsOptions{})...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	// Validate that value_type only contains one of the value types
-	valueType := spec.ValueType
 	count := 0
 	if valueType.String != nil {
 		count++
