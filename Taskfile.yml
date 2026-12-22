@@ -57,6 +57,11 @@ tasks:
     cmds:
       - tools/check-cli-pin.sh
 
+  verify-release:
+    desc: Check that a published release goes back to the release workflow (VERSION=x.y.z, default the latest)
+    cmds:
+      - tools/verify-release.sh {{.VERSION}}
+
   vuln:
     desc: Check for known vulnerabilities with govulncheck
     cmds:

@@ -1,6 +1,6 @@
 # This module puts the repository's GitHub configuration under version control. It is deployed by
 # hand, like the equivalent modules in meshstack-hub and meshfed-release, and it covers the
-# default-branch rulesets and the Actions event policy.
+# default-branch rulesets, the Actions event policy and the release environment.
 locals {
   github_repository_name = "terraform-provider-meshstack"
 
@@ -129,4 +129,21 @@ resource "restapi_object" "acceptance_test_events" {
       parameters = { allowed_events = ["pull_request_target", "push"] }
     }]
   })
+}
+
+# The release job runs in this environment, so its signing secrets reach only runs for a v* tag.
+resource "github_repository_environment" "release" {
+  repository  = local.github_repository_name
+  environment = "release"
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "release_tags" {
+  repository  = local.github_repository_name
+  environment = github_repository_environment.release.environment
+  tag_pattern = "v*"
 }
