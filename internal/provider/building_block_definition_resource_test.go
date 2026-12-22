@@ -2126,6 +2126,19 @@ func TestAccBuildingBlockDefinitionOptionalInputValidation(t *testing.T) {
 	}
 }
 
+func TestBuildingBlockDefinitionImplementationUnknownAtPlan(t *testing.T) {
+	ApplyAndTest(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: hclStep(t, "resources/building_block_definition/implementation_unknown_at_plan", 1, hclStepVars{"suffix": acctest.RandString(8)}),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("meshstack_building_block_definition.test", tfjsonpath.New("version_spec").AtMapKey("implementation").AtMapKey("terraform"), knownvalue.Null()),
+				},
+			},
+		},
+	})
+}
+
 func TestAccBuildingBlockDefinitionJsonSchemaValidation(t *testing.T) {
 	// The json_schema/type pairing is a ValidateConfig rule, so it never reaches the API. Running this
 	// against a deployed meshStack would also need one that already knows the JSON input type.

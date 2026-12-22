@@ -19,23 +19,25 @@ func (v ExactlyOneAttributeValidator) ValidateObject(ctx context.Context, req va
 	}
 
 	var attributeNames, nonNullAttributeNames []string
+	hasUnknown := false
 	for attrName, value := range req.ConfigValue.Attributes() {
 		if _, ok := value.Type(ctx).(types.ObjectType); !ok {
 			continue
 		}
 		attributeNames = append(attributeNames, attrName)
-		if !value.IsNull() {
+		switch {
+		case value.IsUnknown():
+			hasUnknown = true
+		case !value.IsNull():
 			nonNullAttributeNames = append(nonNullAttributeNames, attrName)
 		}
 	}
 
-	switch len(nonNullAttributeNames) {
-	case 0:
-		resp.Diagnostics.Append(validatordiag.InvalidAttributeCombinationDiagnostic(req.Path, fmt.Sprintf("All attributes %s are null, exactly one is required.", attributeNames)))
-	case 1:
-		return
-	default:
+	switch {
+	case len(nonNullAttributeNames) > 1:
 		resp.Diagnostics.Append(validatordiag.InvalidAttributeCombinationDiagnostic(req.Path, fmt.Sprintf("More than exactly one attribute is not null: %s", nonNullAttributeNames)))
+	case len(nonNullAttributeNames) == 0 && !hasUnknown:
+		resp.Diagnostics.Append(validatordiag.InvalidAttributeCombinationDiagnostic(req.Path, fmt.Sprintf("All attributes %s are null, exactly one is required.", attributeNames)))
 	}
 }
 
