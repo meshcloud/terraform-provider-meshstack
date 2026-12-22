@@ -34,6 +34,30 @@ written to the state.
 See the [registry documentation](https://search.opentofu.org/provider/meshcloud/meshstack/latest)
 for the full list of resources, data sources, and example configurations.
 
+## Verifying a release
+
+OpenTofu and Terraform check that the `SHA256SUMS` file of a release is signed with the meshcloud GPG
+key that the registry lists. The public key is also in this repository at
+[`.github/release-signing-key.asc`](.github/release-signing-key.asc) (fingerprint
+`658F D666 31E2 C54A EBA8 DD27 0E79 DCB6 FBCB 38D9`).
+
+From the release after v0.29.3 on, the release workflow also creates a
+[GitHub artifact attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)
+for each zip, the `SHA256SUMS` file and its `.sig` signature. It proves that the
+[release workflow](.github/workflows/release.yml) built and signed these files at the release tag.
+Check a downloaded file with the [GitHub CLI](https://cli.github.com):
+
+```sh
+gh attestation verify terraform-provider-meshstack_<version>_SHA256SUMS.sig \
+  --repo meshcloud/terraform-provider-meshstack \
+  --signer-workflow meshcloud/terraform-provider-meshstack/.github/workflows/release.yml \
+  --source-ref refs/tags/v<version>
+```
+
+`task verify-release VERSION=<version>` (or [`tools/verify-release.sh`](tools/verify-release.sh))
+checks the whole chain, from the registry entry to the attestations. A daily workflow runs it for the
+latest release.
+
 ## For AI agents
 
 AI agents that work with meshStack start with the

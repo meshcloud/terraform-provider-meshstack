@@ -216,6 +216,12 @@ different formatting than CI does, and one built by an older Go refuses to run a
   `Release notes` workflow shows the same on every push to `main`. The **`release-notes`**
   skill describes how to write an entry, how to link an issue that the change closes and how to pick
   the version.
+- **Release signing**: the `Release` workflow runs in the `release` environment (only `v*` tags,
+  see `infra/github`), which holds `GPG_PRIVATE_KEY` and `PASSPHRASE`. GoReleaser creates a draft
+  release and signs the `SHA256SUMS` file. The workflow then checks the signature against
+  `.github/release-signing-key.asc`, attests the files and publishes the draft. When the key is
+  extended or replaced, update that file and the key on the Terraform Registry in the same change.
+  The daily `Verify Release` workflow runs `task verify-release` for the latest release.
 - **Snapshot image of `main`**: the `Build snapshot image` workflow builds every push to `main`
   with `goreleaser build --snapshot` for linux/amd64 and linux/arm64 and pushes the binary as
   `ghcr.io/meshcloud/terraform-provider-meshstack:main`, with the binary at
