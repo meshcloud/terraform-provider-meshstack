@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -29,10 +30,11 @@ import (
 
 // Ensure the implementation satisfies the expected interfaces.
 var (
-	_ resource.Resource                   = &tagDefinitionResource{}
-	_ resource.ResourceWithConfigure      = &tagDefinitionResource{}
-	_ resource.ResourceWithValidateConfig = &tagDefinitionResource{}
-	_ resource.ResourceWithImportState    = &tagDefinitionResource{}
+	_ resource.Resource                     = &tagDefinitionResource{}
+	_ resource.ResourceWithConfigure        = &tagDefinitionResource{}
+	_ resource.ResourceWithValidateConfig   = &tagDefinitionResource{}
+	_ resource.ResourceWithConfigValidators = &tagDefinitionResource{}
+	_ resource.ResourceWithImportState      = &tagDefinitionResource{}
 )
 
 var targetKinds = []string{
@@ -65,6 +67,20 @@ func (r *tagDefinitionResource) Configure(_ context.Context, req resource.Config
 	})...)
 }
 
+func (r *tagDefinitionResource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
+	valueType := path.MatchRoot("spec").AtName("value_type")
+	return []resource.ConfigValidator{
+		resourcevalidator.ExactlyOneOf(
+			valueType.AtName("string"),
+			valueType.AtName("email"),
+			valueType.AtName("integer"),
+			valueType.AtName("number"),
+			valueType.AtName("single_select"),
+			valueType.AtName("multi_select"),
+		),
+	}
+}
+
 func (r *tagDefinitionResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var valueTypeObject types.Object
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("spec").AtName("value_type"), &valueTypeObject)...)
@@ -84,36 +100,7 @@ func (r *tagDefinitionResource) ValidateConfig(ctx context.Context, req resource
 		return
 	}
 
-	// Validate that value_type only contains one of the value types
-	count := 0
-	if valueType.String != nil {
-		count++
-	}
-	if valueType.Email != nil {
-		count++
-	}
-	if valueType.Integer != nil {
-		count++
-	}
-	if valueType.Number != nil {
-		count++
-	}
-	if valueType.SingleSelect != nil {
-		count++
-	}
-	if valueType.MultiSelect != nil {
-		count++
-	}
-
-	// Check if exactly one value type is specified
-	if count != 1 {
-		resp.Diagnostics.AddError(
-			"Invalid value type",
-			"Exactly one value type must be specified: string, email, integer, number, single_select, multi_select",
-		)
-	}
-
-	if valueType.SingleSelect != nil && !valueType.SingleSelect.DefaultValue.IsNull() && !valueType.SingleSelect.DefaultValue.IsUnknown() {
+	if valueType.SingleSelect != nil && !valueType.SingleSelect.DefaultValue.IsNull() {
 		defaultValue := valueType.SingleSelect.DefaultValue.ValueString()
 		options, diags := extractStringValuesFromList(ctx, valueType.SingleSelect.Options)
 		resp.Diagnostics.Append(diags...)
@@ -129,7 +116,7 @@ func (r *tagDefinitionResource) ValidateConfig(ctx context.Context, req resource
 		}
 	}
 
-	if valueType.MultiSelect != nil && !valueType.MultiSelect.DefaultValue.IsNull() && !valueType.MultiSelect.DefaultValue.IsUnknown() {
+	if valueType.MultiSelect != nil && !valueType.MultiSelect.DefaultValue.IsNull() {
 		defaultValues, diags := extractStringValuesFromList(ctx, valueType.MultiSelect.DefaultValue)
 		resp.Diagnostics.Append(diags...)
 		if resp.Diagnostics.HasError() {

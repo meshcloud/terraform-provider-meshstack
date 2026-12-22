@@ -83,11 +83,11 @@ func TestTagDefinitionResource_ValidationRejects(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config:      hclStep(t, "resources/tag_definition/validation_rejects", 1, vars),
-				ExpectError: expectErrorWords("Exactly one value type"),
+				ExpectError: expectErrorWords("Invalid Attribute Combination", "Exactly one of these attributes must be configured", "spec.value_type.string", "spec.value_type.multi_select"),
 			},
 			{
 				Config:      hclStep(t, "resources/tag_definition/validation_rejects", 2, vars),
-				ExpectError: expectErrorWords("Exactly one value type"),
+				ExpectError: expectErrorWords("Missing Attribute Configuration", "Exactly one of these attributes must be configured", "spec.value_type.string", "spec.value_type.multi_select"),
 			},
 			{
 				Config:      hclStep(t, "resources/tag_definition/validation_rejects", 3, vars),
