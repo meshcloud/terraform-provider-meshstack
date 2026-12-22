@@ -71,10 +71,10 @@ else
 fi
 registry_fingerprints=$(primary_fingerprints "$work/registry-keys.asc")
 committed_fingerprints=$(primary_fingerprints "$work/committed-key.asc")
-if [[ -n $committed_fingerprints ]] && [[ -z $(comm -23 <(echo "$committed_fingerprints") <(echo "$registry_fingerprints")) ]]; then
-  pass "registry lists the signing key $committed_fingerprints of $key_source"
+if [[ -n $committed_fingerprints && $registry_fingerprints == "$committed_fingerprints" ]]; then
+  pass "registry signing key $registry_fingerprints equals $key_source"
 else
-  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] do not include $key_source [${committed_fingerprints//$'\n'/ }]"
+  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] differ from $key_source [${committed_fingerprints//$'\n'/ }]"
 fi
 
 sums=$work/$(basename "$(jq -r .shasums_url "$work/download.json")")
