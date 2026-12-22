@@ -2158,6 +2158,10 @@ func TestAccBuildingBlockDefinitionJsonSchemaValidation(t *testing.T) {
 			name: "input of another type without a schema accepted",
 			dir:  "input_of_another_type_without_a_schema_accepted",
 		},
+		{
+			name: "unknown schema resolving to null accepted",
+			dir:  "unknown_schema_resolving_to_null_accepted",
+		},
 	}
 
 	for _, tt := range tests {
@@ -2290,6 +2294,10 @@ func TestAccBuildingBlockDefinitionManualOutputsValidation(t *testing.T) {
 		{
 			name: "subset override via display_name accepted",
 			dir:  "subset_override_via_display_name_accepted",
+		},
+		{
+			name: "override accepted while manual is unknown",
+			dir:  "override_accepted_while_manual_is_unknown",
 		},
 	}
 

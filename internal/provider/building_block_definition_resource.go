@@ -288,8 +288,8 @@ func (r *buildingBlockDefinitionResource) ValidateConfig(ctx context.Context, re
 	validateInputConditions(manual, inputs, inputsPath, &resp.Diagnostics)
 	validateInputJsonSchemas(inputs, inputsPath, resp)
 
-	// Nothing declared -> nothing to validate (the outputs schema is optional+computed).
-	if outputs.IsNull() || outputs.IsUnknown() {
+	// Nothing declared or the implementation unknown -> nothing to validate (the outputs schema is optional+computed).
+	if outputs.IsNull() || outputs.IsUnknown() || manual.IsUnknown() {
 		return
 	}
 	outputElems := outputs.Elements()
@@ -297,7 +297,7 @@ func (r *buildingBlockDefinitionResource) ValidateConfig(ctx context.Context, re
 	// The outputs object is shared by manual and non-manual definitions; the schema had to loosen
 	// display_name/type to optional+computed to accommodate manual's sparse-override model, so the
 	// per-implementation contract is re-imposed here (the framework cannot flip Required per implementation).
-	if manual.IsNull() || manual.IsUnknown() {
+	if manual.IsNull() {
 		// Non-manual: outputs are configured explicitly, so type and display_name remain mandatory.
 		for key, elem := range outputElems {
 			obj, ok := elem.(types.Object)
@@ -1210,7 +1210,7 @@ func validateInputJsonSchemas(inputs types.Map, inputsPath path.Path, resp *reso
 			resp.Diagnostics.AddAttributeError(inputsPath.AtMapKey(key).AtName("json_schema"),
 				"json_schema is required",
 				"An input of type "+jsonType+" must declare the JSON Schema of the form it is filled in through.")
-		case inputType.ValueString() != jsonType && hasSchema:
+		case inputType.ValueString() != jsonType && hasSchema && !isUnknown(schemaAttr):
 			resp.Diagnostics.AddAttributeError(inputsPath.AtMapKey(key).AtName("json_schema"),
 				"json_schema must not be set",
 				"Only an input of type "+jsonType+" is filled in through a form. Remove 'json_schema' from this input.")
