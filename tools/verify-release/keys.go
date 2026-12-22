@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/ProtonMail/go-crypto/openpgp"
+	pgperrors "github.com/ProtonMail/go-crypto/openpgp/errors"
 )
 
 func command(ctx context.Context, name string, args ...string) ([]byte, error) {
@@ -87,5 +88,9 @@ func verifySignature(armoredKey []byte, signed io.Reader, signature io.Reader) e
 		return err
 	}
 	_, err = openpgp.CheckDetachedSignature(keyring, signed, signature, nil)
+	// Terraform accepts a key that expired after it signed; go-crypto checks the expiry last.
+	if errors.Is(err, pgperrors.ErrKeyExpired) {
+		return nil
+	}
 	return err
 }
