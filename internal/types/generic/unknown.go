@@ -1,9 +1,11 @@
 package generic
 
 import (
+	"context"
 	"fmt"
 	"reflect"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
@@ -23,17 +25,30 @@ func AttributeHasUnknown(raw tftypes.Value, attributeName string) (bool, error) 
 		return false, fmt.Errorf("expected a value at attribute %q, got %T", attributeName, found)
 	}
 
+	unknown, err := valueHasUnknown(value)
+	if err != nil {
+		return false, fmt.Errorf("cannot walk attribute %q: %w", attributeName, err)
+	}
+	return unknown, nil
+}
+
+func HasUnknown(ctx context.Context, value attr.Value) (bool, error) {
+	raw, err := value.ToTerraformValue(ctx)
+	if err != nil {
+		return false, err
+	}
+	return valueHasUnknown(raw)
+}
+
+func valueHasUnknown(value tftypes.Value) (bool, error) {
 	unknown := false
-	if err := tftypes.Walk(value, func(_ *tftypes.AttributePath, nested tftypes.Value) (bool, error) {
+	err := tftypes.Walk(value, func(_ *tftypes.AttributePath, nested tftypes.Value) (bool, error) {
 		if !nested.IsKnown() {
 			unknown = true
 		}
 		return !unknown, nil
-	}); err != nil {
-		return false, fmt.Errorf("cannot walk attribute %q: %w", attributeName, err)
-	}
-
-	return unknown, nil
+	})
+	return unknown, err
 }
 
 // NullIsUnknown wraps a non-nil known value or if nil,

@@ -3,6 +3,8 @@ package generic
 import (
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -83,4 +85,46 @@ func TestAttributeHasUnknown_MissingAttribute(t *testing.T) {
 
 	_, err := AttributeHasUnknown(plan, "spec")
 	require.Error(t, err, "a missing attribute is a programming error and must not read as known")
+}
+
+func TestHasUnknown(t *testing.T) {
+	optionsType := map[string]attr.Type{"options": types.ListType{ElemType: types.StringType}}
+	tests := []struct {
+		name  string
+		value attr.Value
+		want  bool
+	}{
+		{
+			name: "fully known",
+			value: types.ObjectValueMust(optionsType, map[string]attr.Value{
+				"options": types.ListValueMust(types.StringType, []attr.Value{types.StringValue("a")}),
+			}),
+			want: false,
+		},
+		{
+			name:  "unknown at the top level",
+			value: types.ObjectUnknown(optionsType),
+			want:  true,
+		},
+		{
+			name: "unknown nested in a known object",
+			value: types.ObjectValueMust(optionsType, map[string]attr.Value{
+				"options": types.ListUnknown(types.StringType),
+			}),
+			want: true,
+		},
+		{
+			name:  "null counts as known",
+			value: types.ObjectNull(optionsType),
+			want:  false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := HasUnknown(t.Context(), tt.value)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
 }

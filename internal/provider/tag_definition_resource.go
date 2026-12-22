@@ -24,6 +24,7 @@ import (
 	"github.com/meshcloud/meshstack-cli/client"
 
 	"github.com/meshcloud/terraform-provider-meshstack/internal/modifiers/tagdefinitionmodifier"
+	"github.com/meshcloud/terraform-provider-meshstack/internal/types/generic"
 )
 
 // Ensure the implementation satisfies the expected interfaces.
@@ -67,13 +68,14 @@ func (r *tagDefinitionResource) Configure(_ context.Context, req resource.Config
 func (r *tagDefinitionResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var valueTypeObject types.Object
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("spec").AtName("value_type"), &valueTypeObject)...)
-	if resp.Diagnostics.HasError() || valueTypeObject.IsNull() || valueTypeObject.IsUnknown() {
+	if resp.Diagnostics.HasError() || valueTypeObject.IsNull() {
 		return
 	}
-	for _, attribute := range valueTypeObject.Attributes() {
-		if attribute.IsUnknown() {
-			return
-		}
+	if unknown, err := generic.HasUnknown(ctx, valueTypeObject); err != nil {
+		resp.Diagnostics.AddError("Reading value_type failed", err.Error())
+		return
+	} else if unknown {
+		return
 	}
 
 	var valueType tagDefinitionValueType

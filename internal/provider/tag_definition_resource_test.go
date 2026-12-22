@@ -61,6 +61,46 @@ func TestTagDefinitionResource_ValueTypeFromCount(t *testing.T) {
 	})
 }
 
+func TestTagDefinitionResource_OptionsUnknownAtPlan(t *testing.T) {
+	vars := hclStepVars{"suffix": acctest.RandString(8)}
+
+	ApplyAndTest(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config: hclStep(t, "resources/tag_definition/options_unknown_at_plan", 1, vars),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("meshstack_tag_definition.options_unknown_at_plan", tfjsonpath.New("spec").AtMapKey("value_type").AtMapKey("single_select").AtMapKey("default_value"), knownvalue.StringExact("a")),
+				},
+			},
+		},
+	})
+}
+
+func TestTagDefinitionResource_ValidationRejects(t *testing.T) {
+	vars := hclStepVars{"suffix": acctest.RandString(8)}
+
+	ApplyAndTest(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				Config:      hclStep(t, "resources/tag_definition/validation_rejects", 1, vars),
+				ExpectError: expectErrorWords("Exactly one value type"),
+			},
+			{
+				Config:      hclStep(t, "resources/tag_definition/validation_rejects", 2, vars),
+				ExpectError: expectErrorWords("Exactly one value type"),
+			},
+			{
+				Config:      hclStep(t, "resources/tag_definition/validation_rejects", 3, vars),
+				ExpectError: expectErrorWords("Default value c must be one of the available options: [a b]"),
+			},
+			{
+				Config:      hclStep(t, "resources/tag_definition/validation_rejects", 4, vars),
+				ExpectError: expectErrorWords("All default values [a c] must be from the available options: [a b]"),
+			},
+		},
+	})
+}
+
 // TestTagDefinitionResource_OptionsCoerceNumbersToStrings verifies that Terraform's
 // type system automatically coerces number literals to strings in a list(string)
 // context — options = [1, 2, 3] is accepted and stored as ["1", "2", "3"].
