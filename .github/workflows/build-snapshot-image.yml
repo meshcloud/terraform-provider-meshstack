@@ -41,7 +41,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - name: Build the binaries
         run: |
           yq '.builds[0].goos = ["linux"] | del(.builds[0].ignore)' .goreleaser.yml > "$RUNNER_TEMP/goreleaser-snapshot.yml"

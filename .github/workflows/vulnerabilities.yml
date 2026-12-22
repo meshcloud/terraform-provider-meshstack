@@ -31,5 +31,5 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - run: nix develop -c task vuln

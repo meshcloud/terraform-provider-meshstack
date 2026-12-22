@@ -40,7 +40,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - run: go mod tidy
       - run: go build -v .
       - name: git diff
@@ -70,7 +70,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - name: Build against the meshstack-cli branch of the same name
         env:
           BRANCH: ${{ github.head_ref }}
@@ -99,7 +99,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       # Built here rather than downloaded by the action below, because golangci-lint's formatters
       # use the go/format compiled into the binary: the formatting they enforce comes from the Go
       # release that BUILT the linter, not from the toolchain on PATH.
@@ -150,7 +150,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - run: go generate
       - name: git diff
         run: |
@@ -173,7 +173,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum') }}
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
       - run: task test:coverage
 
       # meshfed-release merges this with its acceptance coverage and posts the single coverage
