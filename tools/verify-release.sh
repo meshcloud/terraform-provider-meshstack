@@ -8,6 +8,7 @@ set -euo pipefail
 repo=meshcloud/terraform-provider-meshstack
 registry=https://registry.terraform.io/v1/providers/meshcloud/meshstack
 key_file=.github/release-signing-key.asc
+old_key_file=tools/release-signing-key-until-v0.29.3.asc
 release_workflow=$repo/.github/workflows/release.yml
 # The release workflow attests its files since the release after this one.
 last_unattested=0.29.3
@@ -60,8 +61,8 @@ fi
 
 jq -r '.signing_keys.gpg_public_keys[].ascii_armor' "$work/download.json" >"$work/registry-keys.asc"
 if [[ $unattested == true ]]; then
-  key_source="$key_file in this checkout ($tag predates the committed key)"
-  cp "$(git rev-parse --show-toplevel)/$key_file" "$work/committed-key.asc"
+  key_source="$old_key_file in this checkout ($tag predates the committed key)"
+  cp "$(git rev-parse --show-toplevel)/$old_key_file" "$work/committed-key.asc"
 else
   key_source="$key_file at $tag"
   if ! gh api -H 'Accept: application/vnd.github.raw' "repos/$repo/contents/$key_file?ref=$tag" >"$work/committed-key.asc"; then
@@ -70,18 +71,11 @@ else
 fi
 registry_fingerprints=$(primary_fingerprints "$work/registry-keys.asc")
 committed_fingerprints=$(primary_fingerprints "$work/committed-key.asc")
-if [[ -n $committed_fingerprints && $registry_fingerprints == "$committed_fingerprints" ]]; then
-  pass "registry signing key $registry_fingerprints equals $key_source"
+if [[ -n $committed_fingerprints ]] && [[ -z $(comm -23 <(echo "$committed_fingerprints") <(echo "$registry_fingerprints")) ]]; then
+  pass "registry lists the signing key $committed_fingerprints of $key_source"
 else
-  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] differ from $key_source [${committed_fingerprints//$'\n'/ }]"
+  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] do not include $key_source [${committed_fingerprints//$'\n'/ }]"
 fi
-
-now=$(date +%s)
-while IFS=: read -r fingerprint expires; do
-  if [[ -n $expires ]] && ((expires - now < 60 * 86400)); then
-    echo "::warning::Signing key $fingerprint expires on $(date -u -d "@$expires" +%F). Extend it, then update $key_file and the key on the Terraform Registry."
-  fi
-done < <(gpg --batch --quiet --with-colons --show-keys "$work/committed-key.asc" 2>/dev/null | awk -F: '$1 == "pub" { e = $7; p = 1; next } p && $1 == "fpr" { print $10 ":" e; p = 0 }')
 
 sums=$work/$(basename "$(jq -r .shasums_url "$work/download.json")")
 sig=$work/$(basename "$(jq -r .shasums_signature_url "$work/download.json")")
