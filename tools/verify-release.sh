@@ -2,13 +2,12 @@
 # Checks that a provider release on the Terraform Registry goes back to the release workflow run at
 # its tag: registry entry, GPG key and signature, checksums and GitHub artifact attestations.
 # Usage: tools/verify-release.sh [VERSION], default the latest version on the registry. Needs curl,
-# jq, gpg, gpgv, sha256sum and an authenticated gh.
+# jq, gpg, gpgv, sha256sum, an authenticated gh and the full git history, which holds the old keys.
 set -euo pipefail
 
 repo=meshcloud/terraform-provider-meshstack
 registry=https://registry.terraform.io/v1/providers/meshcloud/meshstack
 key_file=.github/release-signing-key.asc
-old_key_file=tools/release-signing-key-until-v0.29.3.asc
 release_workflow=$repo/.github/workflows/release.yml
 # The release workflow attests its files since the release after this one.
 last_unattested=0.29.3
@@ -44,6 +43,11 @@ primary_fingerprints() {
 
 echo "Verifying $repo $tag"
 
+for commit in $(git log --format=%H -- "$key_file"); do
+  git show "$commit:$key_file" >"$work/key-$commit.asc" 2>/dev/null || true
+done
+first_key_commit=$(git log --diff-filter=A --format=%H -- "$key_file" | tail -n1)
+
 curl -fsS "$registry/$version/download/linux/amd64" >"$work/download.json"
 filename=$(jq -r .filename "$work/download.json")
 registry_shasum=$(jq -r .shasum "$work/download.json")
@@ -61,8 +65,8 @@ fi
 
 jq -r '.signing_keys.gpg_public_keys[].ascii_armor' "$work/download.json" >"$work/registry-keys.asc"
 if [[ $unattested == true ]]; then
-  key_source="$old_key_file in this checkout ($tag predates the committed key)"
-  cp "$(git rev-parse --show-toplevel)/$old_key_file" "$work/committed-key.asc"
+  key_source="$key_file as first committed in ${first_key_commit:0:8} ($tag predates the committed key)"
+  cp "$work/key-$first_key_commit.asc" "$work/committed-key.asc"
 else
   key_source="$key_file at $tag"
   if ! gh api -H 'Accept: application/vnd.github.raw' "repos/$repo/contents/$key_file?ref=$tag" >"$work/committed-key.asc"; then
@@ -71,13 +75,13 @@ else
 fi
 registry_fingerprints=$(primary_fingerprints "$work/registry-keys.asc")
 committed_fingerprints=$(primary_fingerprints "$work/committed-key.asc")
-known_fingerprints=$(sort -u <(echo "$committed_fingerprints") <(primary_fingerprints "$(git rev-parse --show-toplevel)/$old_key_file"))
+known_fingerprints=$(for key in "$work"/key-*.asc; do primary_fingerprints "$key"; done | sort -u)
 missing=$(comm -23 <(echo "$committed_fingerprints") <(echo "$registry_fingerprints"))
 unknown=$(comm -13 <(echo "$known_fingerprints") <(echo "$registry_fingerprints"))
 if [[ -n $committed_fingerprints && -z $missing && -z $unknown ]]; then
-  pass "registry lists the signing key $committed_fingerprints of $key_source, and otherwise only known old keys"
+  pass "registry lists the signing key $committed_fingerprints of $key_source, and otherwise only keys from the history of $key_file"
 else
-  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] must include $key_source [${committed_fingerprints//$'\n'/ }] and no unknown key [${unknown//$'\n'/ }]"
+  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] must include $key_source [${committed_fingerprints//$'\n'/ }] and no key outside the history of $key_file [${unknown//$'\n'/ }]"
 fi
 
 sums=$work/$(basename "$(jq -r .shasums_url "$work/download.json")")
