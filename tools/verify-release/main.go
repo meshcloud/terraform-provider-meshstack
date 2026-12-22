@@ -95,10 +95,10 @@ func verify(ctx context.Context, r *reporter, version string) (tag string, _ err
 	if err != nil {
 		return rel.tag, err
 	}
-	if rel.download, err = fetchDownload(ctx, version); err != nil {
+	if rel.download, err = fetchDownload(ctx, terraformRegistry, version); err != nil {
 		return rel.tag, err
 	}
-	rel.checkRegistryFiles(r)
+	rel.checkRegistryFiles(r, "Registry files", terraformRegistry.name, rel.download)
 
 	if rel.unattested {
 		rel.keySource = fmt.Sprintf("%s as first committed in %.8s (%s predates the committed key)", keyFile, firstKeyCommit, rel.tag)
@@ -109,7 +109,8 @@ func verify(ctx context.Context, r *reporter, version string) (tag string, _ err
 			r.fail("Committed key", fmt.Sprintf("%s has no %s", rel.tag, keyFile), err.Error())
 		}
 	}
-	rel.checkRegistryKeys(r, knownKeys)
+	rel.checkRegistryKeys(r, "Registry keys", terraformRegistry.name, armoredKeys(rel.download), knownKeys)
+	rel.checkOpenTofu(ctx, r, knownKeys)
 
 	dir, err := os.MkdirTemp("", "verify-release-")
 	if err != nil {
@@ -137,29 +138,57 @@ func (rel release) releaseURL() string {
 	return "https://github.com/" + repository + "/releases/download/" + rel.tag + "/"
 }
 
-func (rel release) checkRegistryFiles(r *reporter) {
+func (rel release) checkRegistryFiles(r *reporter, check, source string, download registryDownload) {
 	ok := true
 	for _, file := range []struct{ field, url string }{
-		{"download_url", rel.download.DownloadURL},
-		{"shasums_url", rel.download.ShasumsURL},
-		{"shasums_signature_url", rel.download.ShasumsSignatureURL},
+		{"download_url", download.DownloadURL},
+		{"shasums_url", download.ShasumsURL},
+		{"shasums_signature_url", download.ShasumsSignatureURL},
 	} {
 		if !strings.HasPrefix(file.url, rel.releaseURL()) {
-			r.fail("Registry files", fmt.Sprintf("registry %s %s is not on the GitHub release %s", file.field, file.url, rel.tag), "")
+			r.fail(check, fmt.Sprintf("%s %s %s is not on the GitHub release %s", source, file.field, file.url, rel.tag), "")
 			ok = false
 		}
 	}
 	if ok {
-		r.pass("Registry files", "registry points to the files of the GitHub release "+rel.tag)
+		r.pass(check, source+" points to the files of the GitHub release "+rel.tag)
 	}
 }
 
+func (rel release) checkOpenTofu(ctx context.Context, r *reporter, knownKeys map[string][]byte) {
+	download, err := fetchDownload(ctx, openTofuRegistry, rel.version)
+	switch {
+	case err != nil:
+		r.fail("OpenTofu files", fmt.Sprintf("OpenTofu users cannot install %s", rel.tag), err.Error())
+	case download.Shasum != rel.download.Shasum:
+		r.fail("OpenTofu files", fmt.Sprintf("%s lists the checksum %s for %s, the %s %s",
+			openTofuRegistry.name, download.Shasum, download.Filename, terraformRegistry.name, rel.download.Shasum), "")
+	default:
+		rel.checkRegistryFiles(r, "OpenTofu files", openTofuRegistry.name, download)
+	}
+
+	keys, dirs, err := openTofuKeys(ctx)
+	if err != nil {
+		r.fail("OpenTofu keys", "cannot read the keys of opentofu/registry", err.Error())
+		return
+	}
+	rel.checkRegistryKeys(r, "OpenTofu keys", "opentofu/registry ("+strings.Join(dirs, ", ")+")", keys, knownKeys)
+}
+
+func armoredKeys(download registryDownload) [][]byte {
+	keys := make([][]byte, 0, len(download.SigningKeys.GPGPublicKeys))
+	for _, key := range download.SigningKeys.GPGPublicKeys {
+		keys = append(keys, []byte(key.ASCIIArmor))
+	}
+	return keys
+}
+
 // checkRegistryKeys compares primary key fingerprints, so a key that gained a subkey or user ID still matches.
-func (rel release) checkRegistryKeys(r *reporter, knownKeys map[string][]byte) {
+func (rel release) checkRegistryKeys(r *reporter, check, source string, keys [][]byte, knownKeys map[string][]byte) {
 	var registry, known, committed []string
 	var unreadable []string
-	for _, key := range rel.download.SigningKeys.GPGPublicKeys {
-		fingerprints, err := primaryFingerprints([]byte(key.ASCIIArmor))
+	for _, key := range keys {
+		fingerprints, err := primaryFingerprints(key)
 		if err != nil {
 			unreadable = append(unreadable, err.Error())
 		}
@@ -174,12 +203,12 @@ func (rel release) checkRegistryKeys(r *reporter, knownKeys map[string][]byte) {
 	}
 	unknown, ok := checkRegistryKeys(registry, committed, known)
 	if ok && len(unreadable) == 0 {
-		r.pass("Registry keys", fmt.Sprintf("registry lists the signing key %s of %s, and otherwise only keys from the history of %s",
-			strings.Join(committed, " "), rel.keySource, keyFile))
+		r.pass(check, fmt.Sprintf("%s lists the signing key %s of %s, and otherwise only keys from the history of %s",
+			source, strings.Join(committed, " "), rel.keySource, keyFile))
 		return
 	}
-	r.fail("Registry keys", fmt.Sprintf("registry signing keys [%s] must include %s [%s] and no key outside the history of %s [%s]",
-		strings.Join(registry, " "), rel.keySource, strings.Join(committed, " "), keyFile, strings.Join(unknown, " ")),
+	r.fail(check, fmt.Sprintf("%s signing keys [%s] must include %s [%s] and no key outside the history of %s [%s]",
+		source, strings.Join(registry, " "), rel.keySource, strings.Join(committed, " "), keyFile, strings.Join(unknown, " ")),
 		strings.Join(unreadable, "\n"))
 }
 

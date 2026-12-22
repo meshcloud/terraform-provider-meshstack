@@ -220,8 +220,9 @@ different formatting than CI does, and one built by an older Go refuses to run a
   see `infra/github`), which holds `GPG_PRIVATE_KEY` and `PASSPHRASE`. GoReleaser creates a draft
   release and signs the `SHA256SUMS` file. The workflow then checks the signature against
   `.github/release-signing-key.asc`, attests the files and publishes the draft. The key does not
-  expire. When it is replaced, update that file and the key on the Terraform Registry in the same
-  change.
+  expire. When it is replaced, update that file in the same change, add the key on the Terraform
+  Registry, and submit it to the OpenTofu registry with the provider key form of
+  `opentofu/registry`.
   The daily `Verify Release` workflow runs `task verify-release` for the latest release.
 - **Snapshot image of `main`**: the `Build snapshot image` workflow builds every push to `main`
   with `goreleaser build --snapshot` for linux/amd64 and linux/arm64 and pushes the binary as

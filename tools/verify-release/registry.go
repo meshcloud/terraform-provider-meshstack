@@ -15,7 +15,15 @@ import (
 	"golang.org/x/mod/semver"
 )
 
-var registryURL = &url.URL{Scheme: "https", Host: "registry.terraform.io", Path: "/v1/providers/meshcloud/meshstack"}
+type registry struct {
+	name string
+	url  *url.URL
+}
+
+var (
+	terraformRegistry = registry{"Terraform Registry", &url.URL{Scheme: "https", Host: "registry.terraform.io", Path: "/v1/providers/meshcloud/meshstack"}}
+	openTofuRegistry  = registry{"OpenTofu registry", &url.URL{Scheme: "https", Host: "registry.opentofu.org", Path: "/v1/providers/meshcloud/meshstack"}}
+)
 
 var httpClient = clienthttp.NewClient(clienthttp.UserAgent{GitHubRepo: "tools/verify-release", Version: "v0"})
 
@@ -43,7 +51,7 @@ func latestVersion(ctx context.Context) (string, error) {
 	type versions struct {
 		Versions []version `json:"versions"`
 	}
-	got, err := clienthttp.UnmarshalJsonBody[versions](get(ctx, registryURL.JoinPath("versions")))
+	got, err := clienthttp.UnmarshalJsonBody[versions](get(ctx, terraformRegistry.url.JoinPath("versions")))
 	if err != nil {
 		return "", fmt.Errorf("cannot list the registry versions: %w", err)
 	}
@@ -56,10 +64,10 @@ func latestVersion(ctx context.Context) (string, error) {
 	return latest.Version, nil
 }
 
-func fetchDownload(ctx context.Context, version string) (registryDownload, error) {
-	got, err := clienthttp.UnmarshalJsonBody[registryDownload](get(ctx, registryURL.JoinPath(version, "download", "linux", "amd64")))
+func fetchDownload(ctx context.Context, reg registry, version string) (registryDownload, error) {
+	got, err := clienthttp.UnmarshalJsonBody[registryDownload](get(ctx, reg.url.JoinPath(version, "download", "linux", "amd64")))
 	if err != nil {
-		return got, fmt.Errorf("cannot read the registry download of %s: %w", version, err)
+		return got, fmt.Errorf("cannot read the %s download of %s: %w", reg.name, version, err)
 	}
 	return got, nil
 }

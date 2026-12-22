@@ -37,9 +37,10 @@ for the full list of resources, data sources, and example configurations.
 ## Verifying a release
 
 OpenTofu and Terraform check that the `SHA256SUMS` file of a release is signed with the meshcloud GPG
-key that the registry lists. The public key is also in this repository at
+key that their registry lists. The public key is also in this repository at
 [`.github/release-signing-key.asc`](.github/release-signing-key.asc) (fingerprint
-`658F D666 31E2 C54A EBA8 DD27 0E79 DCB6 FBCB 38D9`).
+`C148 E18C D7B8 7E63 3E18 3AED 1D7B FDC4 4256 047A`). Releases up to v0.29.3 are signed with the
+previous key `658F D666 31E2 C54A EBA8 DD27 0E79 DCB6 FBCB 38D9`.
 
 From the release after v0.29.3 on, the release workflow also creates a
 [GitHub artifact attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)

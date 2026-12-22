@@ -48,6 +48,30 @@ func historyKeys(ctx context.Context) (keys map[string][]byte, firstCommit strin
 	return keys, firstCommit, nil
 }
 
+// openTofuKeys returns the keys that opentofu/registry holds for the namespace and for the provider, which
+// OpenTofu checks provider signatures with.
+func openTofuKeys(ctx context.Context) (keys [][]byte, dirs []string, _ error) {
+	for _, dir := range []string{"keys/m/meshcloud", "keys/m/meshcloud/meshstack"} {
+		out, err := command(ctx, "gh", "api", "repos/opentofu/registry/contents/"+dir,
+			"--jq", `.[] | select(.type == "file" and (.name | endswith(".asc"))) | .path`)
+		if err != nil && strings.Contains(err.Error(), "HTTP 404") {
+			continue
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		dirs = append(dirs, dir)
+		for file := range strings.FieldsSeq(string(out)) {
+			key, err := command(ctx, "gh", "api", "-H", "Accept: application/vnd.github.raw", "repos/opentofu/registry/contents/"+file)
+			if err != nil {
+				return nil, nil, err
+			}
+			keys = append(keys, key)
+		}
+	}
+	return keys, dirs, nil
+}
+
 func committedKeyAtTag(ctx context.Context, tag string) ([]byte, error) {
 	return command(ctx, "gh", "api", "-H", "Accept: application/vnd.github.raw",
 		"repos/"+repository+"/contents/"+keyFile+"?ref="+tag)
