@@ -71,10 +71,13 @@ else
 fi
 registry_fingerprints=$(primary_fingerprints "$work/registry-keys.asc")
 committed_fingerprints=$(primary_fingerprints "$work/committed-key.asc")
-if [[ -n $committed_fingerprints && $registry_fingerprints == "$committed_fingerprints" ]]; then
-  pass "registry signing key $registry_fingerprints equals $key_source"
+known_fingerprints=$(sort -u <(echo "$committed_fingerprints") <(primary_fingerprints "$(git rev-parse --show-toplevel)/$old_key_file"))
+missing=$(comm -23 <(echo "$committed_fingerprints") <(echo "$registry_fingerprints"))
+unknown=$(comm -13 <(echo "$known_fingerprints") <(echo "$registry_fingerprints"))
+if [[ -n $committed_fingerprints && -z $missing && -z $unknown ]]; then
+  pass "registry lists the signing key $committed_fingerprints of $key_source, and otherwise only known old keys"
 else
-  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] differ from $key_source [${committed_fingerprints//$'\n'/ }]"
+  fail "registry signing keys [${registry_fingerprints//$'\n'/ }] must include $key_source [${committed_fingerprints//$'\n'/ }] and no unknown key [${unknown//$'\n'/ }]"
 fi
 
 sums=$work/$(basename "$(jq -r .shasums_url "$work/download.json")")
