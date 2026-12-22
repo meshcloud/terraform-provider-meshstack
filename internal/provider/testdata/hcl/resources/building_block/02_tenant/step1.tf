@@ -210,3 +210,6 @@ data "meshstack_building_block_definition" "example" {
 }
 
 [[ example "resources/meshstack_building_block/resource_02_tenant.tf" ]]
+[[ if .output_function_example ]]
+[[ example "functions/building_block_output/function.tf" ]]
+[[ end ]]
