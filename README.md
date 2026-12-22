@@ -54,7 +54,7 @@ gh attestation verify terraform-provider-meshstack_<version>_SHA256SUMS.sig \
   --source-ref refs/tags/v<version>
 ```
 
-`task verify-release VERSION=<version>` (or [`tools/verify-release.sh`](tools/verify-release.sh))
+`task verify-release VERSION=<version>` (or `go run ./tools/verify-release <version>`, see [`tools/verify-release`](tools/verify-release))
 checks the whole chain, from the registry entry to the attestations. A daily workflow runs it for the
 latest release.
 

@@ -17,6 +17,10 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: nix develop -c bash -eo pipefail {0} # zizmor: ignore[misfeature] every step takes its tools from the dev shell
+
 jobs:
   verify:
     name: Verify Release
@@ -29,7 +33,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - run: tools/verify-release.sh "$VERSION"
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ runner.os }}-${{ github.job }}-${{ hashFiles('go.sum', 'flake.nix', 'flake.lock') }}
+      - run: go run ./tools/verify-release "$VERSION"
         env:
           VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
