@@ -60,7 +60,7 @@ tasks:
   verify-release:
     desc: Check that a published release goes back to the release workflow (VERSION=x.y.z, default the latest)
     cmds:
-      - tools/verify-release.sh {{.VERSION}}
+      - go run ./tools/verify-release {{.VERSION}}
 
   vuln:
     desc: Check for known vulnerabilities with govulncheck

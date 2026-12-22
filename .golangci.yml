@@ -90,6 +90,9 @@ linters:
             - github.com/hashicorp/terraform-plugin-go
             - github.com/hashicorp/terraform-plugin-log
             - github.com/gabriel-vasile/mimetype
+            # tools/verify-release checks release signatures with the OpenPGP library that Terraform uses.
+            - github.com/ProtonMail/go-crypto/openpgp
+            - golang.org/x/mod/semver
         provider-test:
           files:
             - "$test"
@@ -113,6 +116,7 @@ linters:
             - github.com/zclconf/go-cty/cty # hclwrite value types
             - github.com/stretchr/testify
             - github.com/google/uuid # clientmock assigns UUIDs to the meshObjects it stores
+            - github.com/ProtonMail/go-crypto/openpgp
         types:
           files:
             - "**/internal/types/*.go"
