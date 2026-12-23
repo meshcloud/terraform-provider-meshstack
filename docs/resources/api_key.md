@@ -4,12 +4,15 @@ page_title: "meshstack_api_key Resource - terraform-provider-meshstack"
 subcategory: ""
 description: |-
   Manages a meshStack API key.
+  The first apply after an import rotates the secret. The old secret stops working.
   ~> Preview: This resource is in preview. Breaking changes are possible without prior notice due to changes in the underlying meshStack preview API https://docs.meshcloud.io/api/technical-specifications#preview-endpoints or due to changes in this provider. Please ensure you are running the latest version of the provider and report any bugs via GitHub issues https://github.com/meshcloud/terraform-provider-meshstack/issues or via support@meshcloud.io.
 ---
 
 # meshstack_api_key (Resource)
 
 Manages a meshStack API key.
+
+The first apply after an import rotates the secret. The old secret stops working.
 
 ~> **Preview:** This resource is in preview. Breaking changes are possible without prior notice due to changes in the underlying [meshStack preview API](https://docs.meshcloud.io/api/technical-specifications#preview-endpoints) or due to changes in this provider. Please ensure you are running the latest version of the provider and report any bugs via [GitHub issues](https://github.com/meshcloud/terraform-provider-meshstack/issues) or via support@meshcloud.io.
 
@@ -26,7 +29,7 @@ resource "meshstack_api_key" "example" {
     permissions  = ["LANDINGZONE_LIST", "PROJECT_LIST"]
     # expires_at is optional; if omitted the key never expires.
     # Setting an expiry is recommended for security best practices.
-    # expires_at = "2025-12-31"
+    # expires_at = "2027-06-30"
   }
 }
 ```
@@ -89,7 +92,7 @@ Required:
 
 Optional:
 
-- `expires_at` (String) Expiry date of the API key (ISO date, e.g. `2025-12-31`). If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.
+- `expires_at` (String) Expiry date of the API key in the format `YYYY-MM-DD`, e.g. `2027-06-30`. The key works through the end of that day in UTC; `status.expires_at` shows the resulting time. If omitted, the key never expires. Setting an expiry is recommended for security best practices. Changing this rotates the secret and a new client_secret is returned.
 
 
 <a id="nestedatt--status"></a>
@@ -98,4 +101,29 @@ Optional:
 Read-Only:
 
 - `client_id` (String) The client ID used for authentication.
-- `client_secret` (String, Sensitive) The client secret for authentication. Stored in state after creation and rotated when `expires_at` changes. The API only returns this value on create and on secret rotation.
+- `client_secret` (String, Sensitive) The client secret for authentication. Stored in state after creation and rotated when `expires_at` changes. The API only returns this value on create and on secret rotation. An import leaves it empty, so the first apply after an import rotates the secret.
+- `expires_at` (String) The time from which meshStack rejects the API key, in RFC 3339 format. A key works through the day of `spec.expires_at` in UTC, so this is the start of the next day in UTC: `2027-06-30` gives `2027-07-01T00:00:00Z`. Empty for a key that never expires.
+
+## Import
+
+Use the [`import` block](https://opentofu.org/docs/language/import/) with an appropriate `id` attribute, for example:
+
+```terraform
+import {
+  # API key uuid; the first apply after the import rotates the secret
+  id = "00000000-0000-0000-0000-000000000000"
+  to = meshstack_api_key.example
+}
+```
+
+To generate the full resource configuration from the existing remote state, add the `import` block above to your configuration and then run:
+
+```shell
+tofu plan -generate-config-out=generated_resources.tf
+```
+
+Copy the generated configuration into your root module to start managing the resource.
+Note that the generated configuration may require minor adjustments or cleanup, so always run `tofu plan` afterwards to verify 
+that the configuration fully matches the imported state and that no unintended changes are pending.
+If the plan only shows the import of the resource (no other changes), you can run `tofu apply` to complete the import. From that point on,
+the resource is fully managed by this provider.

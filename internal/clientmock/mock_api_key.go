@@ -1,11 +1,17 @@
 package clientmock
 
 import (
+	"bytes"
 	"context"
+	"encoding/json/v2"
 	"fmt"
+	"io"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/meshcloud/meshstack-cli/client"
+	"github.com/meshcloud/meshstack-cli/client/http"
+	"github.com/meshcloud/meshstack-cli/client/types/hal"
 )
 
 type MeshApiKeyClient struct {
@@ -26,16 +32,12 @@ func (m MeshApiKeyClient) Create(_ context.Context, apiKey client.MeshApiKey) (c
 
 	m.Store.Set(apiKeyUuid, stored)
 
-	created := *stored
-	created.Status = &client.MeshApiKeyStatus{ClientId: apiKeyUuid, ClientSecret: new("secret-" + uuid.NewString())}
-	return created, nil
+	return m.answer(*stored, new("secret-"+uuid.NewString())), nil
 }
 
 func (m MeshApiKeyClient) Read(_ context.Context, uuid string) (*client.MeshApiKey, error) {
 	if apiKey, ok := m.Store.Get(uuid); ok {
-		result := *apiKey
-		result.Status = &client.MeshApiKeyStatus{ClientId: uuid}
-		return &result, nil
+		return new(m.answer(*apiKey, nil)), nil
 	}
 	return nil, nil
 }
@@ -51,19 +53,42 @@ func (m MeshApiKeyClient) Update(_ context.Context, apiKey client.MeshApiKey) (c
 		(existing.Spec.ExpiresAt != nil && apiKey.Spec.ExpiresAt != nil && *existing.Spec.ExpiresAt != *apiKey.Spec.ExpiresAt)
 	existing.Spec = apiKey.Spec
 
-	result := *existing
-	result.Status = &client.MeshApiKeyStatus{ClientId: uuid}
-
+	var clientSecret *string
 	if expiresAtChanged {
-		// Secret is rotated when expires_at changes.
-		clientSecret := "rotated-secret-" + uuid
-		result.Status.ClientSecret = &clientSecret
+		clientSecret = new("rotated-secret-" + uuid)
 	}
-
-	return result, nil
+	return m.answer(*existing, clientSecret), nil
 }
 
 func (m MeshApiKeyClient) Delete(_ context.Context, uuid string) error {
 	m.Store.Delete(uuid)
 	return nil
+}
+
+func (m MeshApiKeyClient) answer(apiKey client.MeshApiKey, clientSecret *string) client.MeshApiKey {
+	apiKeyUuid := *apiKey.Metadata.Uuid
+	apiKey.Status = &client.MeshApiKeyStatus{ClientId: apiKeyUuid, ClientSecret: clientSecret}
+	apiKey.Links = nil
+	if apiKey.Spec.ExpiresAt != nil {
+		expiryDate, err := time.Parse(time.DateOnly, *apiKey.Spec.ExpiresAt)
+		if err != nil {
+			panic(err)
+		}
+		expiresAt := expiryDate.AddDate(0, 0, 1)
+		apiKey.Status.ExpiresAt = expiresAt
+		if time.Now().After(expiresAt) {
+			return apiKey
+		}
+	}
+	apiKey.Links = hal.Links{"rotateSecret": hal.NewLink(apiKeyUuid, m.rotateSecret)}
+	return apiKey
+}
+
+func (m MeshApiKeyClient) rotateSecret(_ context.Context, _, apiKeyUuid string, _ ...http.RequestOption) (io.ReadCloser, error) {
+	apiKey, ok := m.Store.Get(apiKeyUuid)
+	if !ok {
+		return nil, fmt.Errorf("api key not found: %s", apiKeyUuid)
+	}
+	data, err := json.Marshal(m.answer(*apiKey, new("rotated-secret-"+uuid.NewString())), wireCompatibility)
+	return io.NopCloser(bytes.NewReader(data)), err
 }
