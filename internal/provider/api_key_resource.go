@@ -53,7 +53,7 @@ func (r *apiKeyResource) Configure(_ context.Context, req resource.ConfigureRequ
 func (r *apiKeyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a meshStack API key.\n\n" +
-			"The first apply after an import rotates the secret. The old secret stops working." + previewDisclaimer(),
+			"The first apply after an import rotates the secret. The old secret stops working.",
 
 		Attributes: map[string]schema.Attribute{
 			"metadata": schema.SingleNestedAttribute{

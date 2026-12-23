@@ -447,8 +447,8 @@ github.com/mattn/go-isatty v0.0.22 h1:j8l17JJ9i6VGPUFUYoTUKPSgKe/83EYU2zBC7YNKMw
 github.com/mattn/go-isatty v0.0.22/go.mod h1:ZXfXG4SQHsB/w3ZeOYbR0PrPwLy+n6xiMrJlRFqopa4=
 github.com/mattn/go-runewidth v0.0.31 h1:1oCV4ReTlosDBc6rYRw5cL8S/4y8iv5oRl4SJ5IBgwo=
 github.com/mattn/go-runewidth v0.0.31/go.mod h1:3qAiGCV4Koz/yuveO58qUefmUTRm8r0IGEXZ9jeHp/8=
-github.com/meshcloud/meshstack-cli v0.13.1-0.20261223145853-1a48ebc67838 h1:kZWIndOqxNIxfcapALDeyNzWlFLzs3fgtChrmCOHrP4=
-github.com/meshcloud/meshstack-cli v0.13.1-0.20261223145853-1a48ebc67838/go.mod h1:ajEUu1LKA07fJcW/DAy0G2ShUiXHJWteCTx40KlNhLw=
+github.com/meshcloud/meshstack-cli v0.13.1-0.20261223150401-f5772de103d7 h1:DPqIpUp95En37tS0G77zDljxqnXq7WYCrwhkyQPUio8=
+github.com/meshcloud/meshstack-cli v0.13.1-0.20261223150401-f5772de103d7/go.mod h1:ajEUu1LKA07fJcW/DAy0G2ShUiXHJWteCTx40KlNhLw=
 github.com/mgechev/revive v1.17.1 h1:z8hV0L3uJ6yrwOMnJbkc5qBJpxXa2AxYKFKERGJyA4s=
 github.com/mgechev/revive v1.17.1/go.mod h1:FRd64pJwWSEE6j8ESoaX0PixPzjh2rpNSfckbEu3rIE=
 github.com/mitchellh/copystructure v1.0.0/go.mod h1:SNtv71yrdKgLRyLFxmLdkAbkKEFWgYaq1OVrnRcwhnw=
