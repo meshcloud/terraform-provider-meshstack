@@ -163,5 +163,5 @@ Read-Only:
 Read-Only:
 
 - `assignment_type` (String) How the output value is assigned. One of `NONE`, `PLATFORM_TENANT_ID`, `SIGN_IN_URL`, `RESOURCE_URL`, `SUMMARY`.
-- `value` (String) Output value. Use `jsondecode(...)` to obtain a polymorphic value depending on `value_type`.
+- `value` (String) Output value as JSON. [`provider::meshstack::building_block_output`](../functions/building_block_output.md) decodes it by `value_type`.
 - `value_type` (String) Data type of the value. One of `STRING`, `CODE`, `INTEGER`, `BOOLEAN`, `FILE`, `LIST`, `SINGLE_SELECT`, `MULTI_SELECT`.

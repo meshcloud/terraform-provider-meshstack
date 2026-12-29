@@ -197,6 +197,7 @@ func (p *MeshStackProvider) Functions(_ context.Context) []func() function.Funct
 		NewLoadFileFunction,
 		NewEncodeFileFunction,
 		NewNonEphemeralSecretFunction,
+		NewBuildingBlockOutputFunction,
 	}
 }
 

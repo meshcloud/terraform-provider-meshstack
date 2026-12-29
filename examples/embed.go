@@ -2,7 +2,7 @@ package examples
 
 import "embed"
 
-//go:embed data-sources resources
+//go:embed data-sources functions resources
 var examples embed.FS
 
 // ReadFile reads the embedded example at a path relative to examples/, such as

@@ -334,7 +334,7 @@ func (r *buildingBlockResource) Schema(ctx context.Context, req resource.SchemaR
 							Attributes: map[string]schema.Attribute{
 								"value": schema.StringAttribute{
 									CustomType:          jsontypes.NormalizedType{},
-									MarkdownDescription: "Output value. Use `jsondecode(...)` to obtain polymorphic value depending on `value_type`.",
+									MarkdownDescription: "Output value as JSON. [`provider::meshstack::building_block_output`](../functions/building_block_output.md) decodes it by `value_type`.",
 									Computed:            true,
 								},
 								"value_type": schema.StringAttribute{
