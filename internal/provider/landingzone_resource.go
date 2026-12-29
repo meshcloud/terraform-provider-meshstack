@@ -49,7 +49,13 @@ type landingZoneModel struct {
 	Ref      landingZoneRefOutput           `tfsdk:"ref"`
 	Metadata client.MeshLandingZoneMetadata `tfsdk:"metadata"`
 	Spec     client.MeshLandingZoneSpec     `tfsdk:"spec"`
-	Status   client.MeshLandingZoneStatus   `tfsdk:"status"`
+	Status   landingZoneStatusModel         `tfsdk:"status"`
+}
+
+type landingZoneStatusModel struct {
+	Disabled   bool                            `tfsdk:"disabled"`
+	Lifecycle  client.MeshLandingZoneLifecycle `tfsdk:"lifecycle"`
+	Restricted bool                            `tfsdk:"restricted"`
 }
 
 func landingZoneModelFrom(lz *client.MeshLandingZone) landingZoneModel {
@@ -57,7 +63,11 @@ func landingZoneModelFrom(lz *client.MeshLandingZone) landingZoneModel {
 		Ref:      landingZoneRefOutput{Name: lz.Metadata.Name, Kind: client.MeshObjectKind.LandingZone},
 		Metadata: lz.Metadata,
 		Spec:     lz.Spec,
-		Status:   lz.Status,
+		Status: landingZoneStatusModel{
+			Disabled:   lz.Status.Lifecycle.State == client.MeshLifecycleStateDeactivated.String(),
+			Lifecycle:  lz.Status.Lifecycle,
+			Restricted: lz.Status.Restricted,
+		},
 	}
 }
 
@@ -199,11 +209,23 @@ func (r *landingZoneResource) Schema(_ context.Context, _ resource.SchemaRequest
 				Computed:            true,
 				Attributes: map[string]schema.Attribute{
 					"disabled": schema.BoolAttribute{
-						MarkdownDescription: "True if the landing zone is disabled.",
+						MarkdownDescription: "True if the landing zone is deactivated.",
+						DeprecationMessage:  "Use `status.lifecycle.state` instead. This attribute will be removed in a future release.",
 						Computed:            true,
 						// No argument drives this, so keeping prior state spares configurations
 						// that branch on it an unknown value on every unrelated change.
 						PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+					},
+					"lifecycle": schema.SingleNestedAttribute{
+						MarkdownDescription: "Lifecycle information of the landing zone.",
+						Computed:            true,
+						Attributes: map[string]schema.Attribute{
+							"state": schema.StringAttribute{
+								MarkdownDescription: "Lifecycle state of the landing zone. Either ACTIVE or DEACTIVATED.",
+								Computed:            true,
+								PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+							},
+						},
 					},
 					"restricted": schema.BoolAttribute{
 						MarkdownDescription: "Mirrors `spec.restricted`, which is the writable field. If true, only " +

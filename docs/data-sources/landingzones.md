@@ -28,7 +28,7 @@ data "meshstack_landingzones" "for_platform" {
 locals {
   landing_zone = one([
     for landing_zone in data.meshstack_landingzones.for_platform.landing_zones : landing_zone
-    if !landing_zone.status.disabled
+    if landing_zone.status.lifecycle.state == "ACTIVE"
   ])
 }
 ```
@@ -363,5 +363,13 @@ Read-Only:
 
 Read-Only:
 
-- `disabled` (Boolean) True if the landing zone is disabled.
+- `disabled` (Boolean, Deprecated) True if the landing zone is deactivated.
+- `lifecycle` (Attributes) Lifecycle information of the landing zone. (see [below for nested schema](#nestedatt--landing_zones--status--lifecycle))
 - `restricted` (Boolean) Always the same value as `spec.restricted`, which is the field configured on the `meshstack_landingzone` resource. If true, only administrators and the workspace that owns this landing zone can see and assign it.
+
+<a id="nestedatt--landing_zones--status--lifecycle"></a>
+### Nested Schema for `landing_zones.status.lifecycle`
+
+Read-Only:
+
+- `state` (String) Lifecycle state of the landing zone. Either ACTIVE or DEACTIVATED.

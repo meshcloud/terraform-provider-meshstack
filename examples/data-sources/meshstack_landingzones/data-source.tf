@@ -10,6 +10,6 @@ data "meshstack_landingzones" "for_platform" {
 locals {
   landing_zone = one([
     for landing_zone in data.meshstack_landingzones.for_platform.landing_zones : landing_zone
-    if !landing_zone.status.disabled
+    if landing_zone.status.lifecycle.state == "ACTIVE"
   ])
 }
