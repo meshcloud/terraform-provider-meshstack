@@ -363,7 +363,6 @@ Read-Only:
 
 Read-Only:
 
-- `disabled` (Boolean, Deprecated) True if the landing zone is deactivated.
 - `lifecycle` (Attributes) Lifecycle information of the landing zone. (see [below for nested schema](#nestedatt--landing_zones--status--lifecycle))
 - `restricted` (Boolean) Always the same value as `spec.restricted`, which is the field configured on the `meshstack_landingzone` resource. If true, only administrators and the workspace that owns this landing zone can see and assign it.
 

@@ -193,7 +193,6 @@ func TestAccLandingZone(t *testing.T) {
 						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("display_name"), knownvalue.StringExact("My Landing Zone's Display Name")),
 						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("spec").AtMapKey("platform_properties").AtMapKey("aws").AtMapKey("aws_target_org_unit_id"), knownvalue.StringExact("ou-lpzq-kmf17bec")),
 						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("status").AtMapKey("lifecycle").AtMapKey("state"), knownvalue.StringExact("ACTIVE")),
-						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("status").AtMapKey("disabled"), knownvalue.Bool(false)),
 						statecheck.ExpectKnownValue(resourceAddress, tfjsonpath.New("ref"), xknownvalue.MapExact(map[string]knownvalue.Check{
 							"kind": knownvalue.StringExact("meshLandingZone"),
 							"name": knownvalue.StringExact(landingZoneName),

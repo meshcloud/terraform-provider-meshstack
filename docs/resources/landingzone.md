@@ -402,7 +402,6 @@ Read-Only:
 
 Read-Only:
 
-- `disabled` (Boolean, Deprecated) True if the landing zone is deactivated.
 - `lifecycle` (Attributes) Lifecycle information of the landing zone. (see [below for nested schema](#nestedatt--status--lifecycle))
 - `restricted` (Boolean) Mirrors `spec.restricted`, which is the writable field. If true, only administrators and the workspace that owns this landing zone can see and assign it.
 
