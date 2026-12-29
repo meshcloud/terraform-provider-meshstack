@@ -50,7 +50,9 @@ func (m MeshPlatformTypeClient) Update(_ context.Context, platformType client.Me
 }
 
 func (m MeshPlatformTypeClient) Delete(_ context.Context, name string) error {
-	m.Store.Delete(name)
+	if platformType, ok := m.Store.Get(name); ok {
+		platformType.Status.Lifecycle.State = client.MeshLifecycleStateDeactivated.String()
+	}
 	return nil
 }
 

@@ -24,6 +24,16 @@ func TestAccPlatformTypesDataSource(t *testing.T) {
 					statecheck.ExpectKnownValue("data.meshstack_platform_types.all", tfjsonpath.New("platform_types"), knownvalue.NotNull()),
 				},
 			},
+			{
+				Config: hclStep(t, "data-sources/platform_types", 3, vars),
+			},
+			{
+				Config: hclStep(t, "data-sources/platform_types", 4, vars),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownOutputValue("listed_as_active", knownvalue.Bool(false)),
+					statecheck.ExpectKnownOutputValue("listed_as_deactivated", knownvalue.Bool(true)),
+				},
+			},
 		},
 	})
 }
