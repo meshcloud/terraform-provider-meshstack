@@ -133,8 +133,19 @@ func landingZoneStatusDataSourceSchema() schema.Attribute {
 		Computed:            true,
 		Attributes: map[string]schema.Attribute{
 			"disabled": schema.BoolAttribute{
-				MarkdownDescription: "True if the landing zone is disabled.",
+				MarkdownDescription: "True if the landing zone is deactivated.",
+				DeprecationMessage:  "Use `status.lifecycle.state` instead. This attribute will be removed in a future release.",
 				Computed:            true,
+			},
+			"lifecycle": schema.SingleNestedAttribute{
+				MarkdownDescription: "Lifecycle information of the landing zone.",
+				Computed:            true,
+				Attributes: map[string]schema.Attribute{
+					"state": schema.StringAttribute{
+						MarkdownDescription: "Lifecycle state of the landing zone. Either ACTIVE or DEACTIVATED.",
+						Computed:            true,
+					},
+				},
 			},
 			"restricted": schema.BoolAttribute{
 				MarkdownDescription: "Always the same value as `spec.restricted`, which is the field configured " +

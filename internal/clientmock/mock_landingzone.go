@@ -49,7 +49,7 @@ func (m MeshLandingZoneClient) Create(_ context.Context, landingZone client.Mesh
 		Metadata: landingZone.Metadata,
 		Spec:     landingZone.Spec,
 		Status: client.MeshLandingZoneStatus{
-			Disabled:   false,
+			Lifecycle:  client.MeshLandingZoneLifecycle{State: client.MeshLifecycleStateActive.String()},
 			Restricted: landingZone.Spec.Restricted,
 		},
 	}

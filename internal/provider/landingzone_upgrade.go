@@ -19,7 +19,7 @@ import (
 type landingZoneModelV0 struct {
 	Metadata client.MeshLandingZoneMetadata `tfsdk:"metadata"`
 	Spec     client.MeshLandingZoneSpec     `tfsdk:"spec"`
-	Status   client.MeshLandingZoneStatus   `tfsdk:"status"`
+	Status   landingZoneStatusModel         `tfsdk:"status"`
 }
 
 // landingZoneSchemaV0Once builds the legacy schema for the state upgrader:
